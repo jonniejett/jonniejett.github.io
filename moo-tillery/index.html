@@ -510,7 +510,7 @@ function updCow(c,dt){
   if(c.air){c.vy-=G*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;const g2=hAt(c.x,c.z);
     if(c.y<=g2){if(c.vy<=0){const imp=-c.vy;c.y=g2;c.air=false;c.vx=c.vy=c.vz=0;
         if(imp>16&&c.alive){const dm=Math.round((imp-16)*2.2);if(dm>0){c.hp-=dm;c.hurtT=.4;addFloat(c.x,c.y+3.6,c.z,'-'+dm,'#e0302a',true);}}
-        if(imp>7)poof(c.x,c.y+.2,c.z,0x9a8060);}else c.y=g2;}}
+        if(c.hopping){c.hopping=false;dustPuff(c.x,c.y,c.z,12,2.6);thunk();}else if(imp>7)poof(c.x,c.y+.2,c.z,0x9a8060);}else c.y=g2;}}
   else{if(g<c.y-.05){c.air=true;c.vy=0;}else c.y=g;}
   if((!c.air&&c.y<-.6)||c.y<-3||Math.hypot(c.x,c.z)>180){
     c.gone=true;c.alive=false;c.hp=0;c.mesh.visible=false;splashAt(c.x,c.z,1);addFloat(c.x,1.5,c.z,`Splash! ${c.name} is out`,'#2a6fc0');
@@ -522,7 +522,11 @@ function walk(c,dir,dt){
   if((g1-g0)/d>1.2||g1<-.35)return;
   c.x=nx;c.z=nz;c.y=g1;c.walking=true;c.walkPhase+=dt*9*dir;stamina=Math.max(0,stamina-20*dt);
 }
-function hop(){if(!human()||fired)return;const c=active;if(c.air||stamina<12)return;stamina-=12;c.vy=8;c.vx=Math.cos(c.yaw)*4.5;c.vz=Math.sin(c.yaw)*4.5;c.air=true;thunk();}
+function dustPuff(x,y,z,n,sp){for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd(-.2,.2),v=rnd(.6,1)*sp;emit(x+Math.cos(a)*.6,y+.2,z+Math.sin(a)*.6,Math.cos(a)*v,rnd(.4,1.4),Math.sin(a)*v,rnd(.6,.9),0xd8c4a0,rnd(.45,.7),-.3,1.6);}}
+function boing(){const a=ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(560,t+.22);o.frequency.exponentialRampToValueAtTime(380,t+.4);
+  const l=a.createOscillator();l.frequency.value=22;const lg=a.createGain();lg.gain.setValueAtTime(40,t);lg.gain.linearRampToValueAtTime(5,t+.4);l.connect(lg);lg.connect(o.frequency);
+  const g=a.createGain();env(g,t,.01,.3,.42);o.connect(g);g.connect(a.destination);o.start(t);l.start(t);o.stop(t+.5);l.stop(t+.5);}
+function hop(){if(!human()||fired)return;const c=active;if(c.air||stamina<12)return;stamina-=12;c.vy=11;c.vx=Math.cos(c.yaw)*6;c.vz=Math.sin(c.yaw)*6;c.air=true;c.hopping=true;boing();dustPuff(c.x,c.y,c.z,14,3.2);}
 
 // ================= crates =================
 function dropCrate(){
