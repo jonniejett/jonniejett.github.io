@@ -27,17 +27,20 @@ button{font-family:inherit;cursor:pointer}
 #controls{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 26px);display:flex;justify-content:space-between;align-items:flex-end;z-index:5;pointer-events:none;transition:opacity .25s}
 #controls.hide{opacity:0}
 #controls.hide *{pointer-events:none!important}
-.grp{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
-.btn{width:58px;height:58px;border-radius:50%;border:none;background:rgba(255,255,255,.9);font-size:24px;font-weight:900;color:#333;box-shadow:0 3px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0}
+.grp{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
+.btn{width:54px;height:54px;border-radius:50%;border:none;background:rgba(255,255,255,.9);font-size:24px;font-weight:900;color:#333;box-shadow:0 3px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0}
 .btn:active,.btn.on{transform:scale(.93);background:#fff7c8}
 #fireBtn{width:86px;height:86px;background:#e5482f;color:#fff;font-size:18px;letter-spacing:1px;flex-direction:column;line-height:1.1}
-#fireBtn small{font-size:9px;letter-spacing:0;font-weight:800;opacity:.9}
 #fireBtn.on{background:#c23a24}
 #wpnBtn{flex-direction:column;font-size:22px;line-height:1}
 #wpnBtn small{font-size:11px;font-weight:900;margin-top:2px}
-#pow{width:16px;height:86px;border-radius:8px;background:rgba(255,255,255,.75);box-shadow:0 3px 8px rgba(0,0,0,.25);position:relative;overflow:hidden}
+#powWrap{display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none}
+#powPct{font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#pow{width:26px;height:118px;border-radius:13px;background:rgba(255,255,255,.8);box-shadow:0 3px 8px rgba(0,0,0,.25);position:relative;overflow:hidden;border:2px solid #fff;touch-action:none}
 #powFill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#ffd23a,#ff8a1f 55%,#e5302a)}
-#powLast{position:absolute;left:0;right:0;height:3px;background:#222;bottom:60%}
+#powKnob{position:absolute;left:-2px;right:-2px;height:6px;background:#222;border-radius:3px;bottom:60%}
+#mini{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 90px);width:112px;height:112px;border-radius:50%;border:3px solid rgba(255,255,255,.95);box-shadow:0 3px 10px rgba(0,0,0,.3);background:#2f86c4;z-index:5}
+body.inmenu #mini{display:none}
 #picker{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 124px);display:none;gap:6px;z-index:6;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}
 #picker.show{display:flex}
 #picker button{background:rgba(255,255,255,.95);border:3px solid transparent;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;min-width:64px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
@@ -92,13 +95,14 @@ body.inmenu #top,body.inmenu #status,body.inmenu #controls{display:none}
   </div>
   <div class="grp">
     <button class="btn" id="wpnBtn"><span id="wpnIcon">🥔</span><small id="wpnCount">∞</small></button>
-    <div id="pow"><div id="powFill"></div><div id="powLast"></div></div>
-    <button class="btn" id="fireBtn">FIRE<small>hold</small></button>
+    <div id="powWrap"><div id="powPct">60%</div><div id="pow"><div id="powFill"></div><div id="powKnob"></div></div></div>
+    <button class="btn" id="fireBtn">FIRE</button>
   </div>
 </div>
 <div id="picker"></div>
 <div id="toast" class="pill"></div>
-<div id="hint" class="pill">👆 Drag to turn and tilt your aim.<br><b>Hold FIRE</b> to power up — let go to throw!</div>
+<canvas id="mini" width="224" height="224"></canvas>
+<div id="hint" class="pill">👆 Drag to turn and aim higher or lower.<br>Slide the <b>power bar</b>, then tap <b>FIRE</b>!</div>
 
 <div id="menu" class="ov show"><div class="card">
   <h1>MOO-TILLERY</h1>
@@ -110,7 +114,7 @@ body.inmenu #top,body.inmenu #status,body.inmenu #controls{display:none}
   <div class="row">Cows per herd <div class="seg" id="sizeSeg"><button data-v="2">2</button><button data-v="3" class="on">3</button><button data-v="4">4</button></div></div>
   <div class="how">
     <b>Drag</b> left/right to turn, up/down to aim higher or lower.<br>
-    <b>Hold FIRE</b> to power up, let go to throw.<br>
+    Slide the <b>power bar</b> up or down, then tap <b>FIRE</b>. The dots show the start of your shot's curve.<br>The <b>map</b> in the corner shows every cow — tap it to see the whole island.<br>
     <b>▲ ▼</b> walk and <b>⤴</b> hop (a little each turn).<br>
     Knock the other herd out cold or into the water. Watch the <b>wind</b> and the windmill!<br>
     🥔 Spud · 🌾 bouncy Hay Bale · 🌽 Corn Cob pops into bits · 🥛 Milk Churn = big boom. Grab supply crates 📦.
@@ -184,6 +188,7 @@ water.receiveShadow=true;water.renderOrder=2;scene.add(water);
 const seabed=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000).rotateX(-Math.PI/2),std(0x8a7d5a,{roughness:1}));seabed.position.y=-9.2;scene.add(seabed);
 
 // ================= terrain =================
+let miniDirty=true;
 const H=new Float32Array(N*N), DUG=new Float32Array(N*N), NOISE=new Float32Array(N*N);
 const tGeo=new THREE.PlaneGeometry(SZ,SZ,N-1,N-1).rotateX(-Math.PI/2);
 tGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*N*3),3));
@@ -208,7 +213,7 @@ function genTerrain(){
     h=-8+(h+8)*isl;
     H[k]=Math.max(-9,h);DUG[k]=0;NOISE[k]=fbm(x*.21+ox,z*.21+oz,2);
   }
-  refreshTerrain(0,N-1,0,N-1);
+  refreshTerrain(0,N-1,0,N-1);miniDirty=true;
 }
 const _c=new THREE.Color();
 function colorAt(k,i,j){
@@ -234,7 +239,7 @@ function crater(cx,cy,cz,rc){
   const j0=Math.max(0,Math.floor((cz-rc+HALF)/CELL)),j1=Math.min(N-1,Math.ceil((cz+rc+HALF)/CELL));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=-HALF+i*CELL,z=-HALF+j*CELL,d2=(x-cx)**2+(z-cz)**2;if(d2>=rc*rc)continue;
     const nh=cy-Math.sqrt(rc*rc-d2)*.7,k=j*N+i;if(H[k]>nh){DUG[k]+=H[k]-nh;H[k]=Math.max(-9,nh);}}
-  refreshTerrain(i0,i1,j0,j1);
+  refreshTerrain(i0,i1,j0,j1);miniDirty=true;
 }
 
 // ================= decor =================
@@ -370,12 +375,12 @@ let S='menu',mode='bot',diff=1,herd=3,paused=false,time=0;
 let cows=[],projs=[],crates=[];
 let turnTeam=0,active=null,turnNo=0,windX=0,windZ=0,windDir=0,windStr=0,timer=60,stamina=100,fired=false,settleT=0,nextT=0,nextIdx=[0,0];
 let ammo=[{},{}],weapon=['spud','spud'],ai=null,overview=false,hintShown=false,lastBoom=new THREE.Vector3();
-let walkHeld=0,keyTurn=0,keyPitch=0,charging=false,power=0,lastPow=[.6,.6];
+let walkHeld=0,keyTurn=0,keyPitch=0,keyPow=0,lastPow=[.6,.6];
 const isAI=t=>mode==='bot'&&t===1;
 const human=()=>S==='aim'&&active&&!isAI(turnTeam)&&!paused;
 
 function makeCow(team,i,x,z){const c={team,idx:i,name:NAMES[team][i],x,y:hAt(x,z),z,vx:0,vy:0,vz:0,air:false,hp:100,alive:true,gone:false,
-  yaw:Math.atan2(-z,-x),pitch:.6,walkPhase:0,walking:false,hurtT:0};makeCowMesh(c);return c;}
+  yaw:Math.atan2(-z,-x),pitch:.7,walkPhase:0,walking:false,hurtT:0};makeCowMesh(c);return c;}
 function clearField(){cows.forEach(c=>scene.remove(c.mesh));projs.forEach(p=>scene.remove(p.mesh));crates.forEach(k=>scene.remove(k.mesh));cows=[];projs=[];crates=[];}
 function setupField(){
   clearField();genTerrain();
@@ -396,7 +401,7 @@ function newGame(){
 function pickCow(t){const list=cows.filter(c=>c.team===t);for(let k=0;k<list.length;k++){const c=list[(nextIdx[t]+k)%list.length];if(c.alive){nextIdx[t]=(nextIdx[t]+k+1)%list.length;return c;}}return null;}
 function startTurn(){
   active=pickCow(turnTeam);if(!active){endGame();return;}
-  turnNo++;stamina=100;fired=false;timer=60;S='aim';charging=false;power=0;
+  turnNo++;stamina=100;fired=false;timer=60;S='aim';
   windDir=rnd(0,Math.PI*2);windStr=Math.round(Math.random()*10)/10;windX=Math.cos(windDir)*windStr*WINDA;windZ=Math.sin(windDir)*windStr*WINDA;
   if(turnNo>1&&turnNo%3===1)dropCrate();
   if(!(ammo[turnTeam][weapon[turnTeam]]>0))weapon[turnTeam]='spud';
@@ -405,7 +410,7 @@ function startTurn(){
   else{if(mode==='2p'&&turnNo>1)showPass();if(!hintShown){hintShown=true;showHint();}}
   toast(`${active.name}'s turn`,TEAMS[active.team].ui);
 }
-function endTurnNow(){if(S==='aim'){S='settle';settleT=0;charging=false;hidePicker();}}
+function endTurnNow(){if(S==='aim'){S='settle';settleT=0;hidePicker();}}
 function resolveTurn(){
   cows.forEach(c=>{if(c.alive&&c.hp<=0){c.alive=false;c.hp=0;addFloat(c.x,c.y+4,c.z,`${c.name} is out! 💫`,'#444');moo(.75);}});
   const a0=cows.some(c=>c.team===0&&c.alive),a1=cows.some(c=>c.team===1&&c.alive);
@@ -454,9 +459,9 @@ function killProj(p){scene.remove(p.mesh);if(p.fuseSp){scene.remove(p.fuseSp);p.
 function fire(){
   if(S!=='aim'||fired||!active)return;
   const t=active.team;let w=weapon[t];if(!(ammo[t][w]>0))w='spud';if(ammo[t][w]!==Infinity)ammo[t][w]--;
-  const pw=clamp(power,.08,1);lastPow[t]=pw;
+  const pw=clamp(lastPow[t],.1,1);
   spawnProj(w,launch(active,active.yaw,active.pitch,pw),active);
-  fired=true;charging=false;S='flight';thwump();hidePicker();hideHint();overview=false;
+  fired=true;S='flight';thwump();hidePicker();hideHint();overview=false;
   const p=projs[projs.length-1];for(let i=0;i<6;i++)emit(p.x,p.y,p.z,rnd(-1,1)+p.vx*.05,rnd(-1,1)+p.vy*.05,rnd(-1,1)+p.vz*.05,.6,0xeeeeee,.8,-1,1.5);
 }
 function updProj(p,dt){
@@ -574,8 +579,8 @@ function aiUpdate(dt){
   if(!ai)return;ai.t+=dt;const c=active;
   if(ai.phase==='think'&&ai.t>.8){const pl=aiPlan();Object.assign(ai,{phase:'aim',t:0,y0:c.yaw,dy:angDiff(c.yaw,pl.yaw),p0:c.pitch,p1:pl.pitch,pw:pl.pw});weapon[1]=pl.w;}
   else if(ai.phase==='aim'){const k=Math.min(1,ai.t/1.3),e=k*k*(3-2*k);c.yaw=ai.y0+ai.dy*e;c.pitch=ai.p0+(ai.p1-ai.p0)*e;
-    if(ai.t>1.5){ai.phase='charge';ai.t=0;power=0;charging=true;}}
-  else if(ai.phase==='charge'){power=Math.min(ai.pw,power+dt/1.4);if(power>=ai.pw){power=ai.pw;ai=null;fire();}}
+    if(ai.t>1.5){ai.phase='charge';ai.t=0;ai.pw0=lastPow[1];}}
+  else if(ai.phase==='charge'){const k=Math.min(1,ai.t/.6);lastPow[1]=ai.pw0+(ai.pw-ai.pw0)*k;if(ai.t>.9){lastPow[1]=ai.pw;ai=null;fire();}}
 }
 
 // ================= step =================
@@ -584,8 +589,8 @@ function step(dt){
   if(S==='aim'&&human()){
     if(walkHeld&&!fired)walk(active,walkHeld,dt);
     if(keyTurn)active.yaw+=keyTurn*dt*1.3;
-    if(keyPitch)active.pitch=clamp(active.pitch+keyPitch*dt*.9,-.3,1.45);
-    if(charging)power=Math.min(1,power+dt/1.4);
+    if(keyPitch)active.pitch=clamp(active.pitch+keyPitch*dt*.9,.05,1.45);
+    if(keyPow)lastPow[turnTeam]=clamp(lastPow[turnTeam]+keyPow*dt*.5,.1,1);
     timer-=dt;if(timer<=0){timer=0;toast("Time's up!",'#444');endTurnNow();}
   }
   if(S==='aim'&&active&&isAI(turnTeam))aiUpdate(dt);
@@ -632,9 +637,9 @@ function updVisuals(dt){
   const showAim=S==='aim'&&active&&!active.gone;
   ring.visible=!!(active&&!active.gone&&(S==='aim'||S==='next'));
   if(ring.visible){ring.position.set(active.x,active.y+.12,active.z);ring.material.color.set(TEAMS[active.team].ui);ring.scale.setScalar(1+Math.sin(time*4)*.06);}
-  const len=4+(charging?power:lastPow[turnTeam]||.6)*8;
-  dots.forEach((m,i)=>{m.visible=!!showAim&&!overview;if(!m.visible)return;const c=active,t=(i+1)/12,cp=Math.cos(c.pitch);
-    m.position.set(c.x+Math.cos(c.yaw)*1.7+cp*Math.cos(c.yaw)*len*t,c.y+2+Math.sin(c.pitch)*len*t,c.z+Math.sin(c.yaw)*1.7+cp*Math.sin(c.yaw)*len*t);});
+  if(showAim&&!overview){const c=active,L=launch(c,c.yaw,c.pitch,clamp(lastPow[turnTeam],.1,1));let hidden=false;
+    dots.forEach((m,i)=>{const t=(i+1)*.065,x=L.x+L.vx*t,y=L.y+L.vy*t-G*t*t/2,z=L.z+L.vz*t;if(hidden||y<hAt(x,z)){hidden=true;m.visible=false;return;}m.visible=true;m.position.set(x,y,z);});}
+  else dots.forEach(m=>m.visible=false);
   for(const p of projs){p.mesh.position.set(p.x,p.y,p.z);if(!p.rest){p.mesh.rotation.x+=dt*p.spin;p.mesh.rotation.y+=dt*p.spin*.6;}
     if(p.fuseSp){p.fuseSp.position.set(p.x,p.y+1.4,p.z);const n=Math.ceil(p.fuse);if(n!==p.fuseKey){p.fuseKey=n;const g=p.fuseCv.getContext('2d');g.clearRect(0,0,64,64);
       g.font='900 48px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#fff';g.strokeText(n,32,34);g.fillStyle='#c0392b';g.fillText(n,32,34);p.fuseSp.material.map.needsUpdate=true;}}}
@@ -646,7 +651,7 @@ function updVisuals(dt){
 
 // ================= HUD =================
 const $=id=>document.getElementById(id);
-const el={bar0:$('bar0'),bar1:$('bar1'),who:$('who'),tmr:$('tmr'),wArrow:$('wArrow'),wStr:$('wStr'),controls:$('controls'),wIcon:$('wpnIcon'),wCount:$('wpnCount'),picker:$('picker'),lbl1:$('lbl1'),powFill:$('powFill'),powLast:$('powLast'),fire:$('fireBtn')};
+const el={bar0:$('bar0'),bar1:$('bar1'),who:$('who'),tmr:$('tmr'),wArrow:$('wArrow'),wStr:$('wStr'),controls:$('controls'),wIcon:$('wpnIcon'),wCount:$('wpnCount'),picker:$('picker'),lbl1:$('lbl1'),powFill:$('powFill'),powKnob:$('powKnob'),powPct:$('powPct'),powLast:$('powLast'),fire:$('fireBtn')};
 function setT(e,v){if(e._v!==v){e._v=v;e.textContent=v;}}
 function setH(e,v){if(e._h!==v){e._h=v;e.innerHTML=v;}}
 function updHUD(){
@@ -660,8 +665,7 @@ function updHUD(){
   setT(el.wStr,windStr<.05?'calm':String(Math.round(windStr*10)));
   const show=human()&&!fired;el.controls.classList.toggle('hide',!show);if(!show)hidePicker();
   const t=turnTeam,w=weapon[t];setT(el.wIcon,WEAP[w].icon);setT(el.wCount,ammo[t]&&ammo[t][w]===Infinity?'∞':String(ammo[t]?ammo[t][w]:0));
-  el.powFill.style.height=((charging||ai?power:0)*100)+'%';el.powLast.style.bottom=(lastPow[t]*100)+'%';
-  el.fire.classList.toggle('on',charging);
+  const pv=lastPow[t];el.powFill.style.height=(pv*100)+'%';el.powKnob.style.bottom=`calc(${pv*100}% - 3px)`;setT(el.powPct,Math.round(pv*100)+'%');
 }
 function buildPicker(){const t=turnTeam;el.picker.innerHTML='';
   WLIST.forEach(w=>{const b=document.createElement('button');const n=ammo[t]?ammo[t][w]:0;
@@ -676,30 +680,59 @@ function showOv(id){$(id).classList.add('show');}
 function hideOv(id){$(id).classList.remove('show');}
 function showPass(){paused=true;const T=TEAMS[turnTeam];$('passTitle').textContent=`${T.name}'s turn`;$('passTitle').style.color=T.ui;$('passSub').textContent=`${active.name} is up. Pass the phone, then tap below.`;showOv('pass');}
 
+// ================= mini map =================
+const mini=$('mini'),mctx=mini.getContext('2d'),landCv=document.createElement('canvas');landCv.width=landCv.height=160;let miniT=1;const MW=120;
+function drawLand(){const g=landCv.getContext('2d'),img=g.createImageData(160,160),d=img.data;
+  for(let py=0;py<160;py++)for(let px=0;px<160;px++){const x=(px+.5)/160*2*MW-MW,z=(py+.5)/160*2*MW-MW,h=hAt(x,z),k=(py*160+px)*4;
+    if(h<0){d[k+3]=0;continue;}let r,gg,b;
+    if(h<1.2){r=222;gg=200;b=140;}else{const t=clamp(h/22,0,1);r=70+60*t;gg=150+35*t;b=60+25*t;}
+    const gx=Math.round((x+HALF)/CELL),gz=Math.round((z+HALF)/CELL);if((DUG[gz*N+gx]||0)>.4){r=125;gg=85;b=52;}
+    d[k]=r;d[k+1]=gg;d[k+2]=b;d[k+3]=255;}
+  g.putImageData(img,0,0);miniDirty=false;}
+function drawMini(dt){
+  if(S==='menu')return;miniT+=dt;if(miniDirty&&miniT>.3){miniT=0;drawLand();}
+  const c=mctx,sc=112/MW,camYaw=Math.atan2(camLook.z-camPos.z,camLook.x-camPos.x);
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,224,224);c.save();c.beginPath();c.arc(112,112,112,0,7);c.clip();
+  c.fillStyle='#2f86c4';c.fillRect(0,0,224,224);c.translate(112,112);c.rotate(-Math.PI/2-camYaw);
+  c.drawImage(landCv,-112,-112,224,224);
+  crates.forEach(k=>{c.fillStyle='#a87a44';c.strokeStyle='#fff';c.lineWidth=2;c.fillRect(k.x*sc-6,k.z*sc-6,12,12);c.strokeRect(k.x*sc-6,k.z*sc-6,12,12);});
+  projs.forEach(p=>{c.fillStyle='#fff';c.beginPath();c.arc(p.x*sc,p.z*sc,5,0,7);c.fill();});
+  cows.forEach(o=>{if(o.gone)return;const x=o.x*sc,z=o.z*sc,act=o===active&&(S==='aim'||S==='next');
+    if(act){c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(x,z);c.lineTo(x+Math.cos(o.yaw)*40,z+Math.sin(o.yaw)*40);c.stroke();
+      c.strokeStyle=TEAMS[o.team].ui;c.lineWidth=3;c.beginPath();c.arc(x,z,13+Math.sin(time*5)*2,0,7);c.stroke();}
+    c.fillStyle=o.alive?TEAMS[o.team].ui:'#8a8a8a';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,z,act?9:7.5,0,7);c.fill();c.stroke();});
+  c.restore();
+}
+
 // ================= input =================
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{ac();hidePicker();if(human()&&!fired){drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch(_){}}});
 canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!human())return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  active.yaw+=dx*.0075;active.pitch=clamp(active.pitch-dy*.006,-.3,1.45);hideHint();});
+  active.yaw+=dx*.0075;active.pitch=clamp(active.pitch-dy*.006,.05,1.45);hideHint();});
 ['pointerup','pointercancel'].forEach(n=>canvas.addEventListener(n,e=>{if(drag&&e.pointerId===drag.id)drag=null;}));
 function holdBtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();ac();down();b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}});
   ['pointerup','pointercancel'].forEach(n=>b.addEventListener(n,()=>{up&&up();b.classList.remove('on');}));}
 holdBtn('fwdBtn',()=>walkHeld=1,()=>{if(walkHeld===1)walkHeld=0;});
 holdBtn('backBtn',()=>walkHeld=-1,()=>{if(walkHeld===-1)walkHeld=0;});
 holdBtn('jumpBtn',hop);
-holdBtn('fireBtn',()=>{if(human()&&!fired){charging=true;power=0;hideHint();}},()=>{if(charging&&human())fire();});
+$('fireBtn').addEventListener('click',e=>{e.preventDefault();ac();if(human()&&!fired)fire();});
+{const bar=$('pow');let pd=null;const setP=e=>{const r=bar.getBoundingClientRect();lastPow[turnTeam]=clamp(1-(e.clientY-r.top)/r.height,.1,1);hideHint();};
+  $('powWrap').addEventListener('pointerdown',e=>{if(!human()||fired)return;e.preventDefault();pd=e.pointerId;try{$('powWrap').setPointerCapture(e.pointerId);}catch(_){}setP(e);});
+  $('powWrap').addEventListener('pointermove',e=>{if(pd===e.pointerId&&human())setP(e);});
+  ['pointerup','pointercancel'].forEach(n=>$('powWrap').addEventListener(n,()=>{pd=null;}));}
+$('mini').addEventListener('click',()=>{overview=!overview;});
 holdBtn('wpnBtn',()=>{if(human()){buildPicker();el.picker.classList.toggle('show');}});
 $('viewBtn').addEventListener('click',()=>{overview=!overview;});
 $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)ac();});
 addEventListener('keydown',e=>{if(S==='menu'||e.repeat&&e.key===' ')return;const k=e.key;
   if(k==='ArrowLeft')keyTurn=-1;else if(k==='ArrowRight')keyTurn=1;else if(k==='ArrowUp')keyPitch=1;else if(k==='ArrowDown')keyPitch=-1;
   else if(k==='w')walkHeld=1;else if(k==='s')walkHeld=-1;
-  else if(k===' '||k==='Enter'){e.preventDefault();if(paused)passGo();else if(human()&&!fired&&!charging){charging=true;power=0;}}
+  else if(k===' '||k==='Enter'){e.preventDefault();if(paused)passGo();else if(human()&&!fired)fire();}
+  else if(k===']')keyPow=1;else if(k==='[')keyPow=-1;
   else if(k==='j')hop();else if(k==='v')overview=!overview;
   else if('1234'.includes(k)&&human()){const w=WLIST[+k-1];if(ammo[turnTeam][w]>0){weapon[turnTeam]=w;buildPicker();}}
   ac();});
-addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='ArrowRight')keyTurn=0;if(k==='ArrowUp'||k==='ArrowDown')keyPitch=0;if(k==='w'||k==='s')walkHeld=0;
-  if((k===' '||k==='Enter')&&charging&&human())fire();});
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='ArrowRight')keyTurn=0;if(k==='ArrowUp'||k==='ArrowDown')keyPitch=0;if(k==='w'||k==='s')walkHeld=0;if(k==='['||k===']')keyPow=0;});
 function segPick(id,cb){$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(+b.dataset.v);}));}
 segPick('diffSeg',v=>diff=v);segPick('sizeSeg',v=>herd=v);
 $('botBtn').addEventListener('click',()=>{ac();mode='bot';newGame();moo(1);});
@@ -714,7 +747,7 @@ let last=performance.now(),acc=0;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   if(!paused&&S!=='menu'){acc+=dt;let n=0;while(acc>=STEP&&n<12){step(STEP);acc-=STEP;n++;}if(n>=12)acc=0;}
-  updParts(dt);updFloats(dt);updCamera(dt);updVisuals(dt);renderFrame(dt);updHUD();
+  updParts(dt);updFloats(dt);updCamera(dt);updVisuals(dt);renderFrame(dt);updHUD();drawMini(dt);
   requestAnimationFrame(frame);
 }
 setupField();$('loading').remove();
@@ -723,7 +756,7 @@ requestAnimationFrame(frame);
 window.__mt={get S(){return S},get cows(){return cows},get active(){return active},get projs(){return projs},get turnTeam(){return turnTeam},get ammo(){return ammo},get weapon(){return weapon},
   get wind(){return [windX,windZ]},get paused(){return paused},get decor(){return decor},
   newGame:(m,d,n)=>{mode=m||'bot';if(d!=null)diff=d;if(n)herd=n;newGame();},
-  aim:(y,p,pw)=>{active.yaw=y;active.pitch=p;power=pw;},fire:()=>fire(),plan:()=>aiPlan(),sim:(y,p,pw)=>{const h=simShot(active,y,p,pw,STEP);return h&&{x:h.x,y:h.y,z:h.z};},
+  aim:(y,p,pw)=>{active.yaw=y;active.pitch=p;lastPow[turnTeam]=pw;},fire:()=>fire(),plan:()=>aiPlan(),sim:(y,p,pw)=>{const h=simShot(active,y,p,pw,STEP);return h&&{x:h.x,y:h.y,z:h.z};},
   passGo,setOverview:v=>overview=v,hAt};
 }
 </script>
