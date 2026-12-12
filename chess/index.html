@@ -257,8 +257,8 @@ function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life
 async function strike(att,vic){const inner=att.userData.inner,w=att.userData.weapon,kind=w?w.userData.kind:'ram';
   if(kind==='magic'){const orb=w.userData.orb;sfx.magic();await tween(.35,k=>{w.rotation.x=-.9*ease(k);orb.scale.setScalar(1+k*1.5)});
     const a=new THREE.Vector3(),b=new THREE.Vector3();orb.getWorldPosition(a);vic.getWorldPosition(b);b.y+=.4;const col=orb.material.color.getHex();
-    for(let i=0;i<26;i++){const t=i/26;puff(lerp(a.x,b.x,t),lerp(a.y,b.y,t)+Math.sin(t*Math.PI)*.15,lerp(a.z,b.z,t),{vx:rand(-.3,.3),vy:rand(-.2,.4),vz:rand(-.3,.3),life:.5+t*.3,size:.13,grow:.03,color:col,add:true})}
-    for(let i=0;i<14;i++)puff(b.x,b.y,b.z,{vx:rand(-1.5,1.5),vy:rand(-.5,1.5),vz:rand(-1.5,1.5),life:.45,size:.16,grow:.04,color:col,add:true});
+    for(let i=0;i<26;i++){const t=i/26;puff(lerp(a.x,b.x,t),lerp(a.y,b.y,t)+Math.sin(t*Math.PI)*.15,lerp(a.z,b.z,t),{vx:rand(-.3,.3),vy:rand(-.2,.4),vz:rand(-.3,.3),life:.5+t*.3,size:.13,grow:.03,color:col,add:true,alpha:.45})}
+    for(let i=0;i<14;i++)puff(b.x,b.y,b.z,{vx:rand(-1.5,1.5),vy:rand(-.5,1.5),vz:rand(-1.5,1.5),life:.45,size:.16,grow:.04,color:col,add:true,alpha:.4});
     sfx.zap();await tween(.25,k=>{w.rotation.x=-.9*(1-k);orb.scale.setScalar(2.5-1.5*k)})}
   else if(kind==='swing'){sfx.swing();await tween(.18,k=>{w.rotation.x=1.2*ease(k);inner.rotation.x=.1*k});await tween(.12,k=>{w.rotation.x=1.2-2.8*ease(k);inner.rotation.x=.1-.35*k})}
   else if(kind==='thrust'){sfx.swing();const z0=w.position.z;await tween(.14,k=>{w.position.z=z0+.08*ease(k)});await tween(.1,k=>{w.position.z=z0+.08-.3*ease(k);inner.rotation.x=-.2*k})}
