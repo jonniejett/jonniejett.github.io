@@ -49,7 +49,7 @@ table.card tr.cur td{background:rgba(255,224,122,.15)}
 <div class="hole"><b id="hTitle">Hole 1</b><small id="hSub"></small><br><span id="who"><i></i><span>Player 1</span></span></div>
 <div id="pow"><b>0%</b><small>0 yd</small></div>
 <div class="banner" id="banner"></div>
-<div id="hint">👇 Pull down anywhere for power · let go to swing</div>
+<div id="hint">↔️ Slide left/right to aim · 👇 pull down and let go to swing</div>
 <div id="clubBar" class="hidden"><button id="cPrev">◀</button><div><b id="cName">Driver</b><small id="cInfo">250 yd · Tee</small></div><button id="cNext">▶</button></div>
 <div id="ctl" class="hidden">
   <div><div class="btn" id="rotL">⟲</div><div class="btn" id="rotR">⟳</div></div>
@@ -59,7 +59,7 @@ table.card tr.cur td{background:rgba(255,224,122,.15)}
 <div class="overlay" id="ov"><div class="panel">
   <h2>⛳ Rockland Links</h2>
   <p>A full 9-hole course around Rockland, with real clubs, wind, sand, water and trees.</p>
-  <p>⟲ ⟳ <b>aim</b> (or tap the 🗺️ map where you want to hit). Then <b>pull down</b> anywhere and let go to swing. The ring shows where the ball will land without wind.</p>
+  <p><b>Slide your finger left or right</b> to aim (or use ⟲ ⟳, or tap the 🗺️ map where you want to hit). Then <b>pull down</b> anywhere and let go to swing. The ring shows where the ball will land without wind.</p>
   <p class="small">◀ ▶ change club · on the green, dots show how your putt will break · 📋 scorecard</p>
   <p><b>Players</b></p>
   <div class="chips" id="pc"><button class="chip sel" data-n="1">1</button><button class="chip" data-n="2">2</button><button class="chip" data-n="3">3</button><button class="chip" data-n="4">4</button></div>
@@ -292,9 +292,12 @@ const cv=$('c');let rotDir=0;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 cv.addEventListener('pointerdown',e=>{audioInit();if(GS.state!=='aim')return;
   if(GS.cam==='map'){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObject(H.terrain)[0];if(hit){aimYaw=yawTo(hit.point.x,hit.point.z);sfx.tick();GS.cam='aim'}return}
-  drag={y:e.clientY,id:e.pointerId};power=0;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;power=clamp((e.clientY-drag.y-6)/(Math.min(innerWidth,innerHeight)*.42),0,1)});
-cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;const pw=power;power=0;if(pw>.03)swing(pw)});
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,mode:null,yaw0:aimYaw};power=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.mode){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy))drag.mode='aim';else if(dy>12&&dy>=Math.abs(dx))drag.mode='pull'}
+  if(drag.mode==='aim'){aimYaw=drag.yaw0-dx*(CLUBS[GS.club].k==='P'?.0022:.0032);power=0}
+  else if(drag.mode==='pull')power=clamp((dy-6)/(Math.min(innerWidth,innerHeight)*.42),0,1)});
+cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const m=drag.mode;drag=null;const pw=power;power=0;if(m==='pull'&&pw>.03)swing(pw)});
 cv.addEventListener('pointercancel',()=>{drag=null;power=0});
 function holdBtn(el,on,off){el.addEventListener('pointerdown',e=>{audioInit();on();el.classList.add('on');e.preventDefault()});const end=()=>{off();el.classList.remove('on')};el.addEventListener('pointerup',end);el.addEventListener('pointerleave',end);el.addEventListener('pointercancel',end)}
 holdBtn($('rotL'),()=>rotDir=1,()=>rotDir=0);holdBtn($('rotR'),()=>rotDir=-1,()=>rotDir=0);

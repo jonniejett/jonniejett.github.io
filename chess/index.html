@@ -296,7 +296,7 @@ function paintHL(){for(let s=0;s<64;s++){const m=HL[s];m.material.opacity=0}
   if(sel>=0){HL[sel].material.color.set(0x7fd0ff);HL[sel].material.opacity=.5}
   if(hintMove){for(const s of[hintMove.from,hintMove.to]){HL[s].material.color.set(0x60ff9a);HL[s].material.opacity=.35+.2*Math.sin(HT*6)}}
   if(!over&&E.inCheck(S)){const k=E.kingSq(S,S.turn);HL[k].material.color.set(0xff3020);HL[k].material.opacity=.45+.2*Math.sin(HT*8)}}
-function select(s){clearMarks();sel=s;targets=E.legal(S).filter(m=>m.from===s);for(const m of targets){if(m.cap)MK[m.to].r.visible=true;else MK[m.to].d.visible=true}sfx.tick()}
+function select(s){clearMarks();sel=s;targets=E.legal(S).filter(m=>m.from===s);if(!targets.length){const t=E.typeOf(S.b[s]);banner($('banner'),E.inCheck(S)?'⚔️ You must get out of check!':t==='n'?'🚧 No free squares for this knight':'🚧 Blocked! Only knights can jump over pieces',1700)}for(const m of targets){if(m.cap)MK[m.to].r.visible=true;else MK[m.to].d.visible=true}sfx.tick()}
 function tapSquare(s){if(busy||over||!human())return;hintMove=null;
   const mv=targets.filter(m=>m.to===s);if(sel>=0&&mv.length){if(mv[0].flag==='promo')askPromo(mv);else play(mv[0]);return}
   if(S.b[s]&&E.colorOf(S.b[s])===S.turn){if(sel===s){clearMarks()}else select(s);return}clearMarks()}
@@ -347,13 +347,21 @@ function updCamera(dt){const asp=innerWidth/innerHeight;const elDef=asp<1?.74:.6
   camera.position.set(Math.sin(camYaw)*Math.cos(camEl)*R+sh,Math.sin(camEl)*R,Math.cos(camYaw)*Math.cos(camEl)*R);if(window.__camOv){camera.position.set(...window.__camOv[0]);camera.lookAt(...window.__camOv[1]);sky.position.copy(camera.position);return}camera.lookAt(Math.sin(camYaw)*(asp<1?.5:.3),-.2,Math.cos(camYaw)*(asp<1?.5:.3));sky.position.copy(camera.position)}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 let pd=null;const cv=$('c');
+// Pick the square the player meant: compare the tap to where each piece's body (or each empty square) appears on screen,
+// so tapping a tall piece standing behind another one still selects it.
+const pv=new THREE.Vector3();
+function toScreen(x,y,z){pv.set(x,y,z).project(camera);return[(pv.x+1)/2*innerWidth,(1-pv.y)/2*innerHeight]}
+function pickSquare(cx,cy){let best=-1,bd=1e9;const tg=new Set(targets.map(m=>m.to));
+  for(let s=0;s<64;s++){const p=sqPos(s),occ=!!S.b[s];const hs=occ?[.12,.4,.7,.95]:[0];
+    for(const y of hs){const[sx,sy]=toScreen(p.x,y,p.z);let d=Math.hypot(sx-cx,sy-cy);
+      if(tg.has(s))d*=.75;else if(occ&&E.colorOf(S.b[s])===S.turn)d*=.9;
+      if(d<bd){bd=d;best=s}}}
+  if(best<0)return-1;const p=sqPos(best),[ax,ay]=toScreen(p.x,0,p.z),[bx2,by2]=toScreen(p.x+1,0,p.z);return bd<Math.hypot(ax-bx2,ay-by2)*1.2?best:-1}
 cv.addEventListener('pointerdown',e=>{audioInit();pd={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,yaw0:camYawT,el0:camEl};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!pd||e.pointerId!==pd.id)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.hypot(dx,dy)>10)pd.moved=true;
   if(pd.moved){camYawT=pd.yaw0-dx*.008;camYaw=camYawT;camEl=clamp(pd.el0+dy*.004,.45,1.35)}});
 cv.addEventListener('pointerup',e=>{if(!pd||e.pointerId!==pd.id)return;const moved=pd.moved;pd=null;if(moved)return;
-  ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
-  const hits=ray.intersectObjects(pieceRoot.children,true);let sq=-1;if(hits.length){let o=hits[0].object;while(o&&o.parent!==pieceRoot)o=o.parent;if(o)sq=o.userData.sq}
-  if(sq<0&&ray.ray.intersectPlane(plane,hitP)){const f=Math.floor(hitP.x+4),r=Math.floor(4-hitP.z);if(f>=0&&f<8&&r>=0&&r<8)sq=r*8+f}
+  const sq=pickSquare(e.clientX,e.clientY);
   if(sq>=0)tapSquare(sq)});
 $('rotL').onclick=()=>{camYawT+=Math.PI/4;sfx.tick()};$('rotR').onclick=()=>{camYawT-=Math.PI/4;sfx.tick()};
 $('menu').onclick=()=>{$('ov').classList.remove('hidden');$('ctl').classList.add('hidden')};
@@ -390,7 +398,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now()});
 rebuild();setStatus();camYawT=camYaw=homeYaw(opts.side==='b'&&opts.mode==='ai'?'b':'w');update(.016);
 $('loading').classList.add('hidden');requestAnimationFrame(loop);
-window.__kc={E,get S(){return S},play,tapSquare,newGame,get busy(){return busy},get over(){return over},opts,sim(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++)update(1/60);render(1/60)},
+window.__kc={E,V3:THREE.Vector3,get cam(){return camera},get sel(){return sel},get S(){return S},play,tapSquare,newGame,get busy(){return busy},get over(){return over},opts,sim(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++)update(1/60);render(1/60)},
   setYaw(y){camYaw=camYawT=y},load(fen){S=E.fromFEN(fen);hist=[E.posKey(S)];stack=[];over=null;rebuild();setStatus()},get workerOK(){return workerOK},askEngine};
 </script>
 </body>
