@@ -40,7 +40,7 @@
 
 <div class="overlay" id="ov"><div class="panel">
   <h2>♞ Kingdom Chess</h2>
-  <p>Medieval 3D chess. Tap a piece, then tap where it should go. Pieces march, knights leap, and captures turn into battles.</p>
+  <p>Medieval 3D chess. Tap a piece, then tap where it should go. Soldiers march with spears, knights gallop on horseback, Merlin the wizard casts spells, and the King and Queen fight for their crown. Every capture is a battle!</p>
   <div class="lbl">Opponent</div>
   <div class="chips" id="mode"><button class="chip sel" data-v="ai">🤖 Computer</button><button class="chip" data-v="2p">👥 2 Players</button></div>
   <div id="aiOpts"><div class="lbl">Level</div>
@@ -128,35 +128,94 @@ for(const[x,z]of[[-6.4,-6.4],[6.4,-6.4],[-6.4,6.4],[6.4,6.4]]){const g=new THREE
   const L=new THREE.PointLight(0xff9a40,14,16,1.6);L.position.y=3.8;g.add(L);shadowAll(g,true,false);scene.add(g);torches.push({fl,fl2,L,ph:Math.random()*9})}
 
 // ---------- pieces ----------
-const MAT={w:{body:new THREE.MeshStandardMaterial({color:0xe2d2ae,roughness:.38,metalness:.05}),trim:new THREE.MeshStandardMaterial({color:0xe0b84a,roughness:.25,metalness:.95}),dark:std(0x3a2a14)},
-  b:{body:new THREE.MeshStandardMaterial({color:0x2c2a34,roughness:.28,metalness:.35}),trim:new THREE.MeshStandardMaterial({color:0xc04a30,roughness:.3,metalness:.85}),dark:std(0x0a0a0a)}};
-const BASE=[[0,0],[.34,0],[.355,.035],[.33,.07],[.29,.09],[.27,.12],[.21,.14]];
-function lathe(pts,mat,seg=32){const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg);const m=new THREE.Mesh(g,mat);return m}
-function piece(type,color){const g=new THREE.Group(),M=MAT[color],inner=new THREE.Group();g.add(inner);const add=(m,x=0,y=0,z=0)=>{m.position.set(x,y,z);inner.add(m);return m};
-  const band=(r,y,t=.022)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,32),M.trim);m.rotation.x=Math.PI/2;return add(m,0,y,0)};
-  band(.3,.1,.02);
-  if(type==='p'){add(lathe(BASE.concat([[.15,.2],[.12,.32],[.17,.35],[.11,.38],[0,.39]]),M.body));add(new THREE.Mesh(new THREE.SphereGeometry(.12,20,14),M.body),0,.48,0);
-    add(new THREE.Mesh(new THREE.ConeGeometry(.13,.13,16),M.trim),0,.6,0);band(.125,.53,.018);
-    const sh=add(new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.035,16),M.trim),0,.27,-.14);sh.rotation.x=Math.PI/2;sh.scale.set(1,1,1.25)}
-  else if(type==='r'){add(lathe(BASE.concat([[.24,.16],[.2,.5],[.26,.54],[.26,.68],[.2,.68],[.2,.62],[0,.62]]),M.body));band(.235,.53);
-    for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const c=add(new THREE.Mesh(new THREE.BoxGeometry(.1,.11,.08),M.body),Math.sin(a)*.22,.73,Math.cos(a)*.22);c.rotation.y=a}
-    add(new THREE.Mesh(new THREE.BoxGeometry(.06,.14,.02),M.dark),0,.36,-.205);}
-  else if(type==='n'){add(lathe(BASE.concat([[.2,.18],[.17,.24],[0,.24]]),M.body));
-    const s=new THREE.Shape();s.moveTo(-.15,0);s.lineTo(.16,0);s.lineTo(.12,.2);s.quadraticCurveTo(.12,.31,.3,.35);s.lineTo(.33,.44);s.quadraticCurveTo(.22,.56,.07,.6);s.lineTo(.04,.7);s.lineTo(-.03,.6);s.quadraticCurveTo(-.22,.45,-.15,0);
-    const hg=new THREE.ExtrudeGeometry(s,{depth:.15,bevelEnabled:true,bevelSize:.035,bevelThickness:.04,bevelSegments:3,curveSegments:10});hg.translate(0,0,-.075);
-    const head=add(new THREE.Mesh(hg,M.body),0,.22,0);head.rotation.y=Math.PI/2;
-    for(let k=0;k<5;k++){const mn=add(new THREE.Mesh(new THREE.BoxGeometry(.05,.07,.06),M.trim),0,.36+k*.075,.12-k*.035);mn.rotation.x=-.5}
-    for(const sx of[-1,1])add(new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),M.dark),sx*.11,.67,-.08);
-    add(new THREE.Mesh(new THREE.BoxGeometry(.24,.04,.04),M.trim),0,.54,-.16)}
-  else if(type==='b'){add(lathe(BASE.concat([[.15,.22],[.11,.48],[.17,.52],[.1,.56],[0,.56]]),M.body));band(.15,.52);
-    const mi=add(new THREE.Mesh(new THREE.SphereGeometry(.13,20,14),M.body),0,.7,0);mi.scale.set(1,1.45,1);
-    const sl=add(new THREE.Mesh(new THREE.BoxGeometry(.03,.16,.2),M.dark),0,.74,-.04);sl.rotation.x=.5;add(new THREE.Mesh(new THREE.SphereGeometry(.04,10,8),M.trim),0,.91,0)}
-  else if(type==='q'){add(lathe(BASE.concat([[.17,.22],[.1,.6],[.19,.7],[.15,.76],[0,.76]]),M.body));band(.15,.62);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.17,.14,.08,24,1,true),M.trim),0,.8,0);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;add(new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),M.trim),Math.sin(a)*.17,.86,Math.cos(a)*.17)}
-    add(new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),M.trim),0,.88,0)}
-  else if(type==='k'){add(lathe(BASE.concat([[.18,.22],[.11,.66],[.21,.76],[.17,.82],[0,.82]]),M.body));band(.16,.68);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.18,.15,.09,24,1,true),M.trim),0,.86,0);add(new THREE.Mesh(new THREE.BoxGeometry(.06,.24,.06),M.trim),0,1.0,0);add(new THREE.Mesh(new THREE.BoxGeometry(.18,.06,.06),M.trim),0,1.03,0)}
-  inner.scale.setScalar(1.12);shadowAll(g,true,true);g.userData={type,color,inner};g.rotation.y=homeYaw(color);return g}
+// ---------- medieval character pieces ----------
+const sm=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,...o});
+const PAL={
+  w:{base:sm(0xe8dcc0,{roughness:.35}),trim:sm(0xe0b84a,{roughness:.25,metalness:.95}),cloth:sm(0x2f5fb8,{roughness:.7}),cloth2:sm(0xf2ecdc,{roughness:.75}),metal:sm(0xc9ced6,{roughness:.25,metalness:.9}),
+    skin:sm(0xeab894,{roughness:.6}),hair:sm(0x8a5a2a,{roughness:.8}),beard:sm(0xe8e4dc,{roughness:.9}),robe:sm(0x3256b0,{roughness:.7}),hat:sm(0x223a86,{roughness:.7}),
+    stone:sm(0xd8d0bc,{roughness:.85}),roof:sm(0x2f5fb8,{roughness:.6}),horse:sm(0xe6e0d6,{roughness:.6}),mane:sm(0xb8ad9c,{roughness:.9}),wood:sm(0x7a5230,{roughness:.8}),dark:sm(0x1a1410,{roughness:.9}),
+    gem:new THREE.MeshStandardMaterial({color:0x60b8ff,emissive:0x3090ff,emissiveIntensity:1.2,roughness:.2}),fur:sm(0xf6f2ea,{roughness:1})},
+  b:{base:sm(0x2a2830,{roughness:.3,metalness:.3}),trim:sm(0xc04a30,{roughness:.3,metalness:.85}),cloth:sm(0x8e1a24,{roughness:.7}),cloth2:sm(0x1c1a20,{roughness:.75}),metal:sm(0x5a5e68,{roughness:.3,metalness:.85}),
+    skin:sm(0xd49a72,{roughness:.6}),hair:sm(0x1e1a18,{roughness:.8}),beard:sm(0x9a9690,{roughness:.9}),robe:sm(0x45204f,{roughness:.7}),hat:sm(0x2a1230,{roughness:.7}),
+    stone:sm(0x55505a,{roughness:.85}),roof:sm(0x8e1a24,{roughness:.6}),horse:sm(0x3a2618,{roughness:.6}),mane:sm(0x16100c,{roughness:.9}),wood:sm(0x4a3220,{roughness:.8}),dark:sm(0x0a0808,{roughness:.9}),
+    gem:new THREE.MeshStandardMaterial({color:0xd060ff,emissive:0xb030ff,emissiveIntensity:1.2,roughness:.2}),fur:sm(0x3a3634,{roughness:1})}};
+const MAT={w:{body:PAL.w.cloth,trim:PAL.w.trim},b:{body:PAL.b.cloth,trim:PAL.b.trim}};
+function mergeGeos(list){let n=0;const gs=list.map(g=>{const ng=g.index?g.toNonIndexed():g;n+=ng.attributes.position.count;return ng});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
+  for(const g of gs){const c=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(g.attributes.uv)U.set(g.attributes.uv.array,o*2);o+=c}
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(P,3));out.setAttribute('normal',new THREE.BufferAttribute(N,3));out.setAttribute('uv',new THREE.BufferAttribute(U,2));out.computeBoundingSphere();return out}
+function piece(type,color){const g=new THREE.Group(),inner=new THREE.Group(),C=PAL[color];g.add(inner);
+  let tgt=inner;const put=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);tgt.add(m);return m};
+  const cyl=(rt,rb,h,mat,x,y,z,rx=0,ry=0,rz=0,seg=14,open=false)=>put(new THREE.CylinderGeometry(rt,rb,h,seg,1,open),mat,x,y,z,rx,ry,rz);
+  const sph=(r,mat,x,y,z,sx=1,sy=1,sz=1)=>put(new THREE.SphereGeometry(r,14,10),mat,x,y,z,0,0,0,sx,sy,sz);
+  const cone=(r,h,mat,x,y,z,rx=0,ry=0,rz=0,seg=14)=>put(new THREE.ConeGeometry(r,h,seg),mat,x,y,z,rx,ry,rz);
+  const bx=(w,h,d,mat,x,y,z,rx=0,ry=0,rz=0)=>put(new THREE.BoxGeometry(w,h,d),mat,x,y,z,rx,ry,rz);
+  const lat=(pts,mat,seg=20)=>put(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg),mat);
+  const tor=(r,t,mat,y,x=0,z=0,rx=Math.PI/2)=>put(new THREE.TorusGeometry(r,t,6,24),mat,x,y,z,rx);
+  const face=(y,z,r)=>{sph(.012,C.dark,-.026,y+.01,z-r+.008);sph(.012,C.dark,.026,y+.01,z-r+.008)};
+  // weapon group (pivot at the hand), animated during attacks
+  let weapon=null;const weaponAt=(x,y,z,kind)=>{weapon=new THREE.Group();weapon.position.set(x,y,z);weapon.userData.kind=kind;inner.add(weapon);tgt=weapon;return weapon};const done=()=>{tgt=inner};
+  // plinth
+  lat([[0,0],[.33,0],[.345,.03],[.325,.065],[.29,.085],[0,.085]],C.base,32);tor(.3,.014,C.trim,.083);
+  if(type==='p'){// foot soldier with spear and shield
+    cyl(.035,.04,.18,C.metal,-.055,.175,0);cyl(.035,.04,.18,C.metal,.055,.175,0);
+    cyl(.085,.13,.2,C.cloth,0,.33,0);tor(.09,.014,C.wood,.33);cyl(.09,.1,.14,C.metal,0,.49,0);
+    cyl(.026,.026,.17,C.cloth,-.11,.44,-.01,0,0,.25);cyl(.026,.026,.17,C.cloth,.11,.44,-.03,-.5,0,-.15);
+    sph(.072,C.skin,0,.62,0);face(.6,0,.072);
+    put(new THREE.SphereGeometry(.083,14,8,0,Math.PI*2,0,Math.PI/2),C.metal,0,.625,0);tor(.083,.012,C.metal,.628);bx(.014,.07,.016,C.metal,0,.6,-.078);cone(.016,.05,C.metal,0,.725,0);
+    const sh=cyl(.11,.11,.022,C.cloth,-.15,.4,-.06,Math.PI/2,.35);cyl(.115,.115,.016,C.trim,-.15,.4,-.054,Math.PI/2,.35);sph(.025,C.trim,-.158,.4,-.075);
+    weaponAt(.13,.43,-.05,'thrust');cyl(.011,.011,.82,C.wood,0,.18,0);cone(.024,.09,C.metal,0,.63,0);done()}
+  else if(type==='r'){// castle tower with banner
+    cyl(.2,.25,.52,C.stone,0,.345,0,0,0,0,16);
+    for(let k=0;k<4;k++)tor(.205+.012*(3-k),.006,C.dark,.17+k*.12);
+    cyl(.26,.22,.07,C.stone,0,.64,0,0,0,0,16);
+    for(let k=0;k<8;k++){const a=k/8*Math.PI*2;bx(.08,.09,.06,C.stone,Math.sin(a)*.23,.72,Math.cos(a)*.23,0,a)}
+    cone(.17,.2,C.roof,0,.78,0,0,0,0,16);bx(.1,.16,.02,C.dark,0,.17,-.245);put(new THREE.CylinderGeometry(.05,.05,.02,12,1,false,0,Math.PI),C.dark,0,.25,-.245,Math.PI/2,0,Math.PI/2);
+    bx(.025,.07,.02,C.dark,0,.45,-.215);bx(.025,.07,.02,C.dark,-.15,.45,-.15,0,.8);bx(.025,.07,.02,C.dark,.15,.45,-.15,0,-.8);
+    cyl(.008,.008,.24,C.wood,0,.98,0);bx(.12,.07,.006,C.cloth,.06,1.06,0);tor(.3,.01,C.trim,.6,0,0)}
+  else if(type==='n'){// armored knight on horseback
+    put(new THREE.CapsuleGeometry(.085,.22,4,10),C.horse,0,.33,.0,Math.PI/2);
+    for(const[x,z]of[[-.05,-.11],[.05,-.11],[-.05,.12],[.05,.12]]){cyl(.022,.018,.2,C.horse,x,.17,z);cyl(.024,.024,.03,C.dark,x,.085,z)}
+    bx(.2,.12,.32,C.cloth,0,.3,.02);bx(.205,.02,.325,C.trim,0,.245,.02);
+    cyl(.045,.065,.2,C.horse,0,.45,-.15,-.55);put(new THREE.BoxGeometry(.075,.075,.17),C.horse,0,.53,-.26,.45);bx(.07,.06,.06,C.horse,0,.5,-.33,.45);
+    cone(.018,.05,C.horse,-.025,.6,-.22,-.2);cone(.018,.05,C.horse,.025,.6,-.22,-.2);bx(.02,.12,.12,C.mane,0,.52,-.17,-.6);
+    sph(.011,C.dark,-.038,.55,-.28);sph(.011,C.dark,.038,.55,-.28);cone(.03,.16,C.mane,0,.33,.2,-2.3);
+    put(new THREE.BoxGeometry(.06,.1,.17),C.metal,0,.56,-.29,.45).scale.set(1.05,.5,1);// chamfron
+    // rider
+    cyl(.07,.085,.18,C.metal,0,.5,.03);cyl(.085,.1,.08,C.cloth,0,.43,.03);cyl(.025,.025,.14,C.metal,-.09,.5,.0,.6,0,.3);
+    cyl(.06,.058,.1,C.metal,0,.66,.03,0,0,0,12);bx(.08,.012,.02,C.dark,0,.67,-.025);sph(.035,C.cloth,0,.73,.04,1,1.6,1.8);
+    put(new THREE.CylinderGeometry(.075,.075,.018,3),C.cloth,-.11,.48,.0,0,0,Math.PI/2).scale.set(1.2,1,1.5);
+    weaponAt(.1,.52,.02,'thrust');cyl(.011,.022,.72,C.wood,0,.05,-.2,-1.35);cone(.02,.07,C.metal,0,.115,-.56,-1.35);cyl(.03,.012,.06,C.metal,0,.02,-.02,-1.35);done()}
+  else if(type==='b'){// Merlin the wizard with glowing staff
+    lat([[0,.085],[.17,.085],[.15,.2],[.11,.42],[.085,.52],[0,.52]],C.robe);tor(.1,.012,C.trim,.38);
+    cyl(.035,.05,.2,C.robe,-.1,.44,-.03,.3,0,.35);cyl(.035,.05,.2,C.robe,.1,.45,-.04,-.6,0,-.25);
+    sph(.065,C.skin,0,.59,0);face(.58,0,.065);bx(.05,.008,.01,C.beard,-.025,.605,-.058);bx(.05,.008,.01,C.beard,.025,.605,-.058);
+    cone(.06,.2,C.beard,0,.48,-.035,Math.PI+.15);sph(.035,C.beard,0,.555,-.045,1.4,.6,1);
+    cyl(.135,.135,.014,C.hat,0,.635,0,0,0,0,20);put(new THREE.ConeGeometry(.085,.3,14),C.hat,.01,.79,.01,0,0,-.12);
+    for(const[x,y,z]of[[.05,.71,-.06],[-.04,.77,-.05],[.03,.84,-.03],[-.06,.68,.04]])put(new THREE.OctahedronGeometry(.016),C.trim,x,y,z);
+    weaponAt(.15,.45,-.06,'magic');cyl(.011,.013,.8,C.wood,0,.05,0);put(new THREE.TorusGeometry(.03,.007,6,12),C.wood,0,.45,0);const orb=sph(.035,C.gem,0,.47,0);weapon.userData.orb=orb;done()}
+  else if(type==='q'){// queen in a gown with crown and scepter
+    lat([[0,.085],[.19,.085],[.17,.16],[.11,.36],[.075,.5],[0,.5]],C.cloth);tor(.185,.012,C.trim,.1);tor(.115,.01,C.trim,.36);
+    put(new THREE.CylinderGeometry(.13,.19,.42,16,1,true,-Math.PI*.4,Math.PI*.8),C.cloth2,0,.32,.012).material.side=THREE.DoubleSide;
+    cyl(.07,.08,.12,C.cloth,0,.55,0);tor(.06,.01,C.trim,.6);cyl(.025,.03,.16,C.cloth,-.09,.5,-.02,.5,0,.35);cyl(.025,.03,.16,C.cloth,.09,.5,-.04,-.6,0,-.3);
+    sph(.065,C.skin,0,.67,0);face(.665,0,.065);sph(.07,C.hair,0,.685,.015,1,1,1);bx(.11,.16,.03,C.hair,0,.6,.06);
+    cyl(.06,.065,.05,C.trim,0,.745,.005,0,0,0,16,true);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;cone(.013,.05,C.trim,Math.sin(a)*.062,.79,Math.cos(a)*.062+.005)}sph(.016,C.gem,0,.75,-.06);
+    weaponAt(.12,.48,-.07,'magic');cyl(.008,.01,.34,C.trim,0,.1,0);const gem=sph(.028,C.gem,0,.28,0);put(new THREE.TorusGeometry(.03,.006,6,12),C.trim,0,.28,0);weapon.userData.orb=gem;done()}
+  else if(type==='k'){// king with fur cloak, crown, beard and sword
+    lat([[0,.085],[.2,.085],[.18,.18],[.13,.42],[.105,.55],[0,.55]],C.cloth);tor(.195,.022,C.fur,.1);bx(.04,.4,.02,C.fur,0,.32,-.15,-.12);
+    put(new THREE.CylinderGeometry(.14,.215,.46,18,1,true,-Math.PI*.45,Math.PI*.9),C.cloth2,0,.32,.012).material.side=THREE.DoubleSide;
+    tor(.105,.03,C.fur,.55);cyl(.03,.035,.17,C.cloth,-.11,.47,-.02,.5,0,.35);cyl(.03,.035,.17,C.cloth,.11,.47,-.04,-.6,0,-.3);
+    sph(.07,C.skin,0,.65,0);face(.645,0,.07);sph(.055,C.beard,0,.6,-.035,1.1,1.1,.9);bx(.07,.012,.015,C.beard,0,.625,-.066);sph(.072,C.hair,0,.67,.012,1,.9,1);
+    cyl(.07,.075,.07,C.trim,0,.735,.005,0,0,0,16,true);for(let k=0;k<4;k++){const a=k/4*Math.PI*2;put(new THREE.OctahedronGeometry(.02),C.trim,Math.sin(a)*.07,.785,Math.cos(a)*.07+.005)}
+    sph(.06,C.cloth,0,.74,.005,1,.6,1);bx(.016,.08,.016,C.trim,0,.84,.005);bx(.05,.016,.016,C.trim,0,.85,.005);sph(.016,C.gem,0,.74,-.068);
+    sph(.03,C.trim,-.15,.42,-.09);bx(.008,.035,.008,C.trim,-.15,.46,-.09);
+    weaponAt(.14,.43,-.08,'swing');bx(.022,.36,.007,C.metal,0,.2,0);bx(.09,.016,.02,C.trim,0,.02,0);cyl(.01,.01,.06,C.wood,0,-.02,0);sph(.016,C.trim,0,-.055,0);done()}
+  // merge static parts by material for speed
+  inner.updateMatrixWorld(true);const byMat=new Map();
+  for(const m of[...inner.children]){if(!m.isMesh)continue;m.updateMatrix();const geo=m.geometry.clone().applyMatrix4(m.matrix);if(!byMat.has(m.material))byMat.set(m.material,[]);byMat.get(m.material).push(geo);inner.remove(m)}
+  for(const[mat,list]of byMat){const mm=new THREE.Mesh(mergeGeos(list),mat);mm.castShadow=true;mm.receiveShadow=true;inner.add(mm)}
+  if(weapon)weapon.traverse(o=>{if(o.isMesh){o.castShadow=true}});
+  inner.scale.setScalar(1.3);g.userData={type,color,inner,weapon};g.rotation.y=homeYaw(color);return g}
 const homeYaw=c=>c==='w'?0:Math.PI;
 const pieceRoot=new THREE.Group();scene.add(pieceRoot);
 let meshAt=new Array(64).fill(null);
@@ -195,10 +254,18 @@ function updShards(dt){for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.l
 const parts=[];function puff(x,y,z,o){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:o.color,transparent:true,depthWrite:false,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,opacity:o.alpha??1}));s.position.set(x,y,z);scene.add(s);
   parts.push({s,vx:o.vx,vy:o.vy,vz:o.vz,life:o.life,max:o.life,s0:o.size,s1:o.grow,a:o.alpha??1,g:o.g||0})}
 function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;const k=1-p.life/p.max;p.vy-=p.g*dt;p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt;const sz=lerp(p.s0,p.s1,k);p.s.scale.set(sz,sz,1);p.s.material.opacity=p.a*(1-k);if(p.life<=0){scene.remove(p.s);parts.splice(i,1)}}}
-async function strike(att,vic){const inner=att.userData.inner;sfx.swing();
-  await tween(.16,k=>{inner.rotation.x=-.45*ease(k);inner.position.y=.08*Math.sin(Math.PI*k)});
-  sfx.clang();const vi=vic.userData.inner;const p0=vic.position.clone();
-  await tween(.16,k=>{inner.rotation.x=-.45*(1-k);vi.rotation.z=Math.sin(k*30)*.15*(1-k);vic.position.x=p0.x+Math.sin(k*40)*.03})}
+async function strike(att,vic){const inner=att.userData.inner,w=att.userData.weapon,kind=w?w.userData.kind:'ram';
+  if(kind==='magic'){const orb=w.userData.orb;sfx.magic();await tween(.35,k=>{w.rotation.x=-.9*ease(k);orb.scale.setScalar(1+k*1.5)});
+    const a=new THREE.Vector3(),b=new THREE.Vector3();orb.getWorldPosition(a);vic.getWorldPosition(b);b.y+=.4;const col=orb.material.color.getHex();
+    for(let i=0;i<26;i++){const t=i/26;puff(lerp(a.x,b.x,t),lerp(a.y,b.y,t)+Math.sin(t*Math.PI)*.15,lerp(a.z,b.z,t),{vx:rand(-.3,.3),vy:rand(-.2,.4),vz:rand(-.3,.3),life:.5+t*.3,size:.13,grow:.03,color:col,add:true})}
+    for(let i=0;i<14;i++)puff(b.x,b.y,b.z,{vx:rand(-1.5,1.5),vy:rand(-.5,1.5),vz:rand(-1.5,1.5),life:.45,size:.16,grow:.04,color:col,add:true});
+    sfx.zap();await tween(.25,k=>{w.rotation.x=-.9*(1-k);orb.scale.setScalar(2.5-1.5*k)})}
+  else if(kind==='swing'){sfx.swing();await tween(.18,k=>{w.rotation.x=1.2*ease(k);inner.rotation.x=.1*k});await tween(.12,k=>{w.rotation.x=1.2-2.8*ease(k);inner.rotation.x=.1-.35*k})}
+  else if(kind==='thrust'){sfx.swing();const z0=w.position.z;await tween(.14,k=>{w.position.z=z0+.08*ease(k)});await tween(.1,k=>{w.position.z=z0+.08-.3*ease(k);inner.rotation.x=-.2*k})}
+  else{sfx.swing();await tween(.16,k=>{inner.rotation.x=-.45*ease(k);inner.position.y=.08*Math.sin(Math.PI*k)})}
+  if(kind!=='magic')sfx.clang();const vi=vic.userData.inner;const p0=vic.position.clone();
+  const r0=inner.rotation.x,wz=w?w.position.z:0,wr=w?w.rotation.x:0;
+  await tween(.2,k=>{inner.rotation.x=r0*(1-k);inner.position.y=0;if(w&&kind!=='magic'){w.rotation.x=wr*(1-k);if(kind==='thrust')w.position.z=lerp(wz,wz+.22,k)}vi.rotation.z=Math.sin(k*30)*.15*(1-k);vic.position.x=p0.x+Math.sin(k*40)*.03})}
 async function animateMove(m){busy=true;clearMarks();const mesh=meshAt[m.from],t=E.typeOf(m.piece),A=sqPos(m.from),Bp=sqPos(m.to);
   meshAt[m.from]=null;mesh.position.y=0;
   if(m.cap){const vs=m.flag==='ep'?m.to+(E.colorOf(m.piece)==='w'?-8:8):m.to,vic=meshAt[vs];meshAt[vs]=null;const V=sqPos(vs);
@@ -273,11 +340,11 @@ function newGame(){S=E.fromFEN(E.START);hist=[E.posKey(S)];stack=[];lastMove=nul
 // ---------- camera & input ----------
 let camYaw=0,camYawT=0,camEl=null,camShake=0;
 function spinTo(y){camYawT=y}
-function updCamera(dt){const asp=innerWidth/innerHeight;const elDef=asp<1?.88:.7;if(camEl===null)camEl=elDef;
+function updCamera(dt){const asp=innerWidth/innerHeight;const elDef=asp<1?.74:.6;if(camEl===null)camEl=elDef;
   let d=camYawT-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d*Math.min(1,dt*4);
   const tanV=Math.tan(camera.fov*Math.PI/360),tanH=tanV*asp;const R=Math.max(5.5/tanH,5.2/tanV)*(asp<1?1.0:1.02);
   camShake*=Math.exp(-8*dt);const sh=camShake*(Math.random()-.5);
-  camera.position.set(Math.sin(camYaw)*Math.cos(camEl)*R+sh,Math.sin(camEl)*R,Math.cos(camYaw)*Math.cos(camEl)*R);camera.lookAt(Math.sin(camYaw)*(asp<1?.5:.3),-.2,Math.cos(camYaw)*(asp<1?.5:.3));sky.position.copy(camera.position)}
+  camera.position.set(Math.sin(camYaw)*Math.cos(camEl)*R+sh,Math.sin(camEl)*R,Math.cos(camYaw)*Math.cos(camEl)*R);if(window.__camOv){camera.position.set(...window.__camOv[0]);camera.lookAt(...window.__camOv[1]);sky.position.copy(camera.position);return}camera.lookAt(Math.sin(camYaw)*(asp<1?.5:.3),-.2,Math.cos(camYaw)*(asp<1?.5:.3));sky.position.copy(camera.position)}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 let pd=null;const cv=$('c');
 cv.addEventListener('pointerdown',e=>{audioInit();pd={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,yaw0:camYawT,el0:camEl};cv.setPointerCapture(e.pointerId)});
@@ -305,7 +372,7 @@ function tone(f,dur,type='sine',vol=.15,f2,delay=0){if(!AC)return;const o=AC.cre
 function nz(dur,f,type,vol){if(!AC)return;const s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(master);s.start(t);s.stop(t+dur)}
 const sfx={place(){nz(.08,600,'lowpass',.35);tone(180,.09,'triangle',.12)},step(){nz(.04,900,'lowpass',.12)},land(){nz(.1,500,'lowpass',.3);tone(140,.1,'triangle',.1)},tick(){tone(1200,.04,'triangle',.07)},
   swing(){nz(.18,1500,'bandpass',.15)},clang(){tone(880,.25,'square',.06,620);tone(1320,.3,'triangle',.08);nz(.06,4000,'highpass',.25)},crumble(){nz(.6,500,'lowpass',.35)},
-  horn(){tone(220,.5,'sawtooth',.06,230);tone(330,.5,'sawtooth',.04,335,.05)},promote(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,'triangle',.12,null,i*.07))},
+  magic(){tone(600,.4,'sine',.08,1400);tone(900,.4,'triangle',.05,2000)},zap(){nz(.3,3000,'bandpass',.25);tone(1800,.25,'square',.04,300)},horn(){tone(220,.5,'sawtooth',.06,230);tone(330,.5,'sawtooth',.04,335,.05)},promote(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,'triangle',.12,null,i*.07))},
   fanfare(){[[392,0],[523,.15],[659,.3],[784,.45],[659,.62],[784,.75]].forEach(([f,d])=>tone(f,.3,'sawtooth',.06,null,d));[[392,0],[523,.15],[659,.3],[784,.45]].forEach(([f,d])=>tone(f*.5,.35,'triangle',.1,null,d))}};
 $('mute').onclick=()=>{muted=!muted;store.set('mute',muted);$('mute').textContent=muted?'🔇':'🔊';if(master)master.gain.value=muted?0:.6};
 
