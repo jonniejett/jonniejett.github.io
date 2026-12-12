@@ -14,8 +14,17 @@
 #who{display:inline-flex;align-items:center;gap:6px;margin-top:4px;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:999px;font:700 13px system-ui}
 #who i{width:11px;height:11px;border-radius:50%;display:inline-block}
 #pow{position:fixed;left:50%;top:26%;transform:translateX(-50%);font:900 40px system-ui;text-shadow:0 3px 12px rgba(0,0,0,.8);pointer-events:none;z-index:6;opacity:0;transition:opacity .15s}
-#pow.show{opacity:1}
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(34px,env(safe-area-inset-bottom)) + 92px);font:700 14px system-ui;background:rgba(0,0,0,.45);padding:7px 14px;border-radius:999px;pointer-events:none;z-index:6;white-space:nowrap;transition:opacity .3s}
+#pow.show{opacity:1}#pow.show.dim{opacity:0}
+#meterWrap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(34px,env(safe-area-inset-bottom)) + 80px);z-index:7;pointer-events:none}
+#meter{pointer-events:auto;position:relative;width:min(330px,80vw);height:38px;border-radius:12px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.55);overflow:hidden;cursor:pointer;touch-action:none}
+#meter i{position:absolute;top:0;bottom:0;display:block}
+#meter .pw{left:12%;width:80%;background:linear-gradient(90deg,rgba(60,180,90,.25),rgba(255,210,70,.4))}
+#meter .ok{background:rgba(255,224,90,.55)}#meter .sw{background:#33e078}
+#meter .fill{top:5px;bottom:5px;background:rgba(255,255,255,.55);border-radius:6px}
+#meter .lk{width:3px;background:#ffe07a;box-shadow:0 0 6px #ffe07a}
+#meter .mk{top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 10px #fff}
+#meter span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 14px system-ui;letter-spacing:.04em;text-shadow:0 1px 4px #000;pointer-events:none}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(34px,env(safe-area-inset-bottom)) + 130px);font:700 14px system-ui;background:rgba(0,0,0,.45);padding:7px 14px;border-radius:999px;pointer-events:none;z-index:6;white-space:nowrap;transition:opacity .3s}
 #ctl{position:fixed;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));padding:0 14px;display:flex;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none}
 #ctl>div{display:flex;gap:10px;pointer-events:auto}
 .btn{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font:800 25px system-ui;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);touch-action:none;cursor:pointer}
@@ -46,7 +55,8 @@ table.card tr.cur td{background:rgba(255,224,122,.15)}
 <div class="hole"><b id="hTitle">Hole 1</b><small id="hSub">Par 2</small><br><span id="who"><i></i><span>Player 1</span></span></div>
 <div id="pow">0%</div>
 <div class="banner" id="banner"></div>
-<div id="hint">👆 Drag back anywhere to aim · let go to putt</div>
+<div id="hint">↔️ Drag to aim · tap to putt</div>
+<div id="meterWrap" class="hidden"><div id="meter"><i class="pw"></i><i class="ok"></i><i class="sw"></i><i class="fill"></i><i class="lk"></i><i class="mk"></i><span id="mLbl">TAP TO PUTT</span></div></div>
 <div id="ctl" class="hidden">
   <div><div class="btn" id="rotL">⟲</div><div class="btn" id="rotR">⟳</div></div>
   <div><div class="btn" id="card">📋</div><div class="btn" id="view">🔭</div></div>
@@ -55,7 +65,7 @@ table.card tr.cur td{background:rgba(255,224,122,.15)}
 <div class="overlay" id="ov"><div class="panel">
   <h2>⛳ Physics Mini-Golf</h2>
   <p>Nine holes around Rockland: ramps, a windmill, bumpers, a jump over the Hudson, sliding gates and a mountain bowl.</p>
-  <p><b>Drag back</b> anywhere on the screen like a slingshot. The farther you pull, the harder you putt. Dots show where the ball will roll and bounce.</p>
+  <p><b>Drag left or right</b> to turn and aim. Dots show where the ball will roll and bounce. Then use the <b>putt meter</b>: tap to start, tap to set power, and tap again when the marker comes back to the <b style="color:#33e078">green</b> sweet spot. Too early pulls left, too late pushes right.</p>
   <p class="small">⟲ ⟳ turn the view · 🔭 see the whole hole · 📋 scorecard</p>
   <p><b>Players</b></p>
   <div class="chips" id="pc"><button class="chip sel" data-n="1">1</button><button class="chip" data-n="2">2</button><button class="chip" data-n="3">3</button><button class="chip" data-n="4">4</button></div>
@@ -320,22 +330,40 @@ const cv=$('c');
 function aimFrom(x,y){const dx=x-drag.x,dy=y-drag.y,len=Math.hypot(dx,dy);aimPow=clamp((len-8)/(Math.min(innerWidth,innerHeight)*.42),0,1);
   const f=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),r=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
   aimDir.copy(f).multiplyScalar(dy).addScaledVector(r,-dx);if(aimDir.lengthSq()<1e-6)aimPow=0;else aimDir.normalize()}
-cv.addEventListener('pointerdown',e=>{audioInit();if(GS.state!=='aim'||drag)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};aimPow=0;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;aimFrom(e.clientX,e.clientY)});
-const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;aimFrom(e.clientX,e.clientY);drag=null;if(aimPow>.03)shoot(aimDir.clone(),aimPow);aimPow=0};
-cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',e=>{drag=null;aimPow=0});
+cv.addEventListener('pointerdown',e=>{audioInit();if(drag)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,yaw0:camYaw,moved:false};camYawTarget=null;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>8&&MT.ph===0)drag.moved=true;if(drag.moved)camYaw=drag.yaw0-dx*.0045});
+cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const mv=drag.moved;drag=null;if(!mv)meterTap()});cv.addEventListener('pointercancel',()=>{drag=null});
+// ---- putt meter: tap to start, tap for power, tap on the sweet spot
+const MT={ph:0,pos:0,power:0,dir:1};
+function meterTap(){if(GS.state!=='aim')return;audioInit();
+  if(MT.ph===0){MT.ph=1;MT.pos=0;MT.dir=1;MT.power=0;sfx.knock(.5);$('hint').style.opacity=0}
+  else if(MT.ph===1){MT.power=Math.max(.04,MT.pos);MT.ph=2;sfx.knock(.5)}
+  else if(MT.ph===2)hitBall(MT.pos)}
+function hitBall(err){MT.ph=0;const a=Math.abs(err),y=camYaw+err*.4;const d=new THREE.Vector3(-Math.sin(y),0,-Math.cos(y));
+  banner($('banner'),a<=.035?'🎯 Perfect!':a<=.11?(err>0?'Slight pull':'Slight push'):(err>0?'↩️ Pulled left!':'↪️ Pushed right!'),1100);shoot(d,MT.power)}
+function updMeter(dt){if(GS.state!=='aim'){MT.ph=0}
+  if(MT.ph===1){MT.pos+=MT.dir*dt*.8;if(MT.pos>1){MT.pos=1;MT.dir=-1}if(MT.pos<0){MT.pos=0;MT.dir=1}}
+  else if(MT.ph===2){MT.pos-=dt*1.1;if(MT.pos<-.15){MT.pos=-.15;hitBall(-.15)}}
+  const X=p=>((p+.15)/1.25*100)+'%',q=sel=>$('meter').querySelector(sel);
+  q('.ok').style.left=X(-.11);q('.ok').style.width=(.22/1.25*100)+'%';q('.sw').style.left=X(-.035);q('.sw').style.width=(.07/1.25*100)+'%';
+  const fillTo=MT.ph===1?MT.pos:MT.ph===2?MT.power:0;q('.fill').style.left=X(0);q('.fill').style.width=Math.max(0,fillTo/1.25*100)+'%';
+  q('.lk').style.display=MT.ph===2?'block':'none';q('.lk').style.left=X(MT.power);q('.mk').style.left=X(MT.ph?MT.pos:0);
+  $('mLbl').textContent=MT.ph===0?'TAP TO PUTT':MT.ph===1?'TAP FOR POWER · '+Math.round(MT.pos*100)+'%':'TAP ON GREEN!';
+  $('meterWrap').classList.toggle('hidden',!(GS.state==='aim'&&$('ov').classList.contains('hidden')&&$('cardOv').classList.contains('hidden')));
+  aimDir.set(-Math.sin(camYaw),0,-Math.cos(camYaw));aimPow=MT.ph===1?Math.max(.03,MT.pos):MT.ph===2?MT.power:.35}
+$('meter').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();meterTap()});
 let rotDir=0;function holdBtn(el,on,off){el.addEventListener('pointerdown',e=>{audioInit();on();el.classList.add('on');e.preventDefault()});const end=()=>{off();el.classList.remove('on')};el.addEventListener('pointerup',end);el.addEventListener('pointerleave',end);el.addEventListener('pointercancel',end)}
 holdBtn($('rotL'),()=>rotDir=1,()=>rotDir=0);holdBtn($('rotR'),()=>rotDir=-1,()=>rotDir=0);
 $('view').onclick=()=>{GS.cam=GS.cam==='over'?'follow':'over'};
-addEventListener('keydown',e=>{if(e.code==='ArrowLeft')rotDir=1;if(e.code==='ArrowRight')rotDir=-1;if(e.code==='KeyV')GS.cam=GS.cam==='over'?'follow':'over'});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();meterTap()}if(e.code==='ArrowLeft')rotDir=1;if(e.code==='ArrowRight')rotDir=-1;if(e.code==='KeyV')GS.cam=GS.cam==='over'?'follow':'over'});
 addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='ArrowRight')rotDir=0});
 
 // ---------- preview ----------
 const PB={p:new THREE.Vector3(),v:new THREE.Vector3(),grounded:false,holed:false};
-function preview(){if(!drag||aimPow<=.03||GS.state!=='aim'){dots.forEach(d=>d.visible=false);arrow.visible=false;$('pow').classList.remove('show');return}
+function preview(){if(aimPow<=.03||GS.state!=='aim'||!$('ov').classList.contains('hidden')){dots.forEach(d=>d.visible=false);arrow.visible=false;$('pow').classList.remove('show');return}
   const col=new THREE.Color().setHSL(.33-.33*aimPow,.9,.55);arrowMat.color.copy(col);dotMat.color.copy(col);
   arrow.visible=true;arrow.position.set(B.p.x,B.p.y-BR+.02,B.p.z);arrow.rotation.y=Math.atan2(-aimDir.x,-aimDir.z);arrow.userData.m.scale.set(1,.5+aimPow*1.6,1);arrow.userData.m.position.z=-.2;
-  $('pow').textContent=Math.round(aimPow*100)+'%';$('pow').style.color='#'+col.getHexString();$('pow').classList.add('show');
+  $('pow').textContent=Math.round(aimPow*100)+'%';$('pow').classList.toggle('dim',MT.ph===0);$('pow').style.color='#'+col.getHexString();$('pow').classList.add('show');
   PB.p.copy(B.p);PB.v.set(aimDir.x*aimPow*MAXV,0,aimDir.z*aimPow*MAXV);PB.holed=false;const dt=1/240;let t=HT,n=0,dist=0,last=PB.p.clone();const maxDist=2.2+aimPow*2.5;
   for(let i=0;i<600&&n<dots.length;i++){t+=dt;if(movers.length)updMovers(t);stepBall(PB,dt,true);dist+=PB.p.distanceTo(last);last.copy(PB.p);if(dist>(n+1)*.3){dots[n].position.copy(PB.p);dots[n].visible=true;n++}if(dist>maxDist||PB.holed||PB.p.y<-.4||PB.v.lengthSq()<.002)break}
   for(;n<dots.length;n++)dots[n].visible=false;if(movers.length)updMovers(HT)}
@@ -355,7 +383,7 @@ function updCamera(dt){camYaw+=rotDir*1.7*dt;const asp=innerWidth/innerHeight;
 
 // ---------- main update ----------
 const tmpP=new THREE.Vector3();let flagT=0;
-function update(dt){HT+=dt;flagT+=dt;
+function update(dt){HT+=dt;flagT+=dt;updMeter(dt);
   if(GS.state==='roll'){const n=Math.max(1,Math.round(dt*240)),h=dt/n;
     for(let i=0;i<n;i++){HT+=0;updMovers(HT-dt+h*(i+1));stepBall(B,h,false);if(B.holed)break}
     updMovers(HT);
@@ -387,7 +415,7 @@ window.__mg={get GS(){return GS},B,HOLES,get cols(){return cols},get cup(){retur
   goHole(i){GS.hole=i;startHole()},setYaw(y){camYaw=y},setCam(c){GS.cam=c},
   sim(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++)update(1/60);render(1/60)},
   aim(yaw,pow){shoot(new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),pow)},
-  dragPreview(yaw,pow){drag={x:0,y:0,id:-1};aimDir.set(-Math.sin(yaw),0,-Math.cos(yaw));aimPow=pow;preview();render(1/60)},endPreview(){drag=null;preview()},
+  meterTap,MT,dragPreview(yaw,pow){drag={x:0,y:0,id:-1};aimDir.set(-Math.sin(yaw),0,-Math.cos(yaw));aimPow=pow;preview();render(1/60)},endPreview(){drag=null;preview()},
   // brute-force solver for testing: try shots from current rest spot, return best
   solve(){const res=[];const save={p:B.p.clone(),t:HT};for(let a=0;a<120;a++)for(const pw of[.15,.22,.3,.38,.46,.55,.65,.75,.85,.95,1]){const yaw=a/120*Math.PI*2;
       const b={p:save.p.clone(),v:new THREE.Vector3(-Math.sin(yaw)*pw*MAXV,0,-Math.cos(yaw)*pw*MAXV),holed:false};let t=save.t,rest=0;
