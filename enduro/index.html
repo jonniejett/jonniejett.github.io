@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Enduro 2026 – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ff4b5c}
 .quota{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 2px);left:50%;transform:translateX(-50%);text-align:center;z-index:5;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.7)}
@@ -35,11 +36,14 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Enduro <span>2026</span></h2>
+  <ul class="tips"><li>Hold left or right to steer.</li><li>Pass enough cars before the day ends.</li></ul>
+  <button id="go">Start your engine 🏁</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>The classic endurance race, rebuilt. Drive through a whole day on a winding highway: morning, ❄️ snow, 🌇 sunset, 🌙 night, 🌫️ fog and dawn.</p>
   <p>🚩 <b>Pass enough cars before the day ends</b> to race another day. Cars that pass you count against you!</p>
   <p>👈 <b>Hold the left side</b> to steer left.<br>👉 <b>Hold the right side</b> to steer right.<br>✌️ <b>Hold both</b> to brake. The gas is automatic.</p>
   <p style="font-size:13px;opacity:.8">Curves push you outward, snow is slippery, and hitting a car slows you way down.</p>
-  <button id="go">Start your engine 🏁</button>
+  </details>
 </div></div>
 
 <script type="module">

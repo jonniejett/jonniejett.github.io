@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Kingdom Chess – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .hud .left{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .hud .left a{cursor:pointer}
@@ -40,15 +41,18 @@
 
 <div class="overlay" id="ov"><div class="panel">
   <h2>♞ Kingdom Chess</h2>
-  <p>Medieval 3D chess. Tap a piece, then tap where it should go. Soldiers march with spears, knights gallop on horseback, Merlin the wizard casts spells, and the King and Queen fight for their crown. Every capture is a battle!</p>
+  <ul class="tips"><li>Tap a piece, then tap where it should go.</li></ul>
   <div class="lbl">Opponent</div>
   <div class="chips" id="mode"><button class="chip sel" data-v="ai">🤖 Computer</button><button class="chip" data-v="2p">👥 2 Players</button></div>
   <div id="aiOpts"><div class="lbl">Level</div>
   <div class="chips" id="lvl"><button class="chip" data-v="1">Easy</button><button class="chip sel" data-v="2">Normal</button><button class="chip" data-v="3">Hard</button></div>
   <div class="lbl">You play</div>
   <div class="chips" id="side"><button class="chip sel" data-v="w">⚪ White</button><button class="chip" data-v="b">⚫ Black</button></div></div>
-  <p class="small">Drag the screen to look around · ⟲ ⟳ turn the board · ↩️ undo · 💡 hint</p>
   <button id="go">⚔️ Begin</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
+  <p>Medieval 3D chess. Tap a piece, then tap where it should go. Soldiers march with spears, knights gallop on horseback, Merlin the wizard casts spells, and the King and Queen fight for their crown. Every capture is a battle!</p>
+  <p class="small">Drag the screen to look around · ⟲ ⟳ turn the board · ↩️ undo · 💡 hint</p>
+  </details>
 </div></div>
 <div class="overlay hidden" id="promoOv"><div class="panel"><h2>Promote your pawn</h2><p>Choose a new piece.</p><div class="promo" id="promoBtns"></div></div></div>
 <div class="overlay hidden" id="overOv"><div class="panel"><h2 id="overT">Checkmate</h2><p id="overP"></p><div class="row2"><button id="again">Play again</button><button id="toMenu" class="alt">Menu</button></div></div></div>

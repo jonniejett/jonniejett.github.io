@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hudson River Speedboat – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ffb35c}
 .boost{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(60vw,320px);height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;z-index:5;border:1px solid rgba(255,255,255,.15)}
@@ -24,10 +25,13 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Hudson River <span>Speedboat</span></h2>
+  <ul class="tips"><li>Hold and slide to steer.</li><li>Fly through the boost rings.</li><li>Dodge everything else.</li></ul>
+  <button id="go">Hit the throttle</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Race down the Hudson at sunset, past Hook Mountain and Nyack, and under the Tappan Zee (Cuomo) Bridge.</p>
   <p>👆 <b>Hold and slide</b> left or right to steer.<br>⌨️ Arrow keys work too.</p>
   <p>💫 Fly through glowing <b>boost rings</b>.<br>Dodge buoys, barges, sailboats, logs and the bridge piers.</p>
-  <button id="go">Hit the throttle</button>
+  </details>
 </div></div>
 
 <script type="module">

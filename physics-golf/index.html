@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Physics Mini-Golf 3D – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .hud .left{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .hud .left a{cursor:pointer}
@@ -56,13 +57,16 @@ table.card tr.cur td{background:rgba(255,224,122,.15)}
 
 <div class="overlay" id="ov"><div class="panel">
   <h2>⛳ Physics Mini-Golf</h2>
+  <ul class="tips"><li>Drag back like a slingshot, then let go.</li><li>Pull farther to putt harder.</li></ul>
+  <p><b>Players</b></p>
+  <div class="chips" id="pc"><button class="chip sel" data-n="1">1</button><button class="chip" data-n="2">2</button><button class="chip" data-n="3">3</button><button class="chip" data-n="4">4</button></div>
+  <button id="go">Tee off</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Nine holes around Rockland: ramps, a windmill, bumpers, a jump over the Hudson, sliding gates and a mountain bowl.</p>
   <p><b>Drag back</b> anywhere on the screen like a slingshot. The farther you pull, the harder you putt. Dots show where the ball will roll and bounce.</p>
   <p class="small">⟲ ⟳ turn the view · 🔭 see the whole hole · 📋 scorecard</p>
-  <p><b>Players</b></p>
-  <div class="chips" id="pc"><button class="chip sel" data-n="1">1</button><button class="chip" data-n="2">2</button><button class="chip" data-n="3">3</button><button class="chip" data-n="4">4</button></div>
   <p class="small">With more than one player, pass the phone when it's the next player's turn.</p>
-  <button id="go">Tee off</button>
+  </details>
 </div></div>
 
 <div class="overlay hidden" id="cardOv"><div class="panel">

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Palisades Pursuit – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .hud .left{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 #mute{font-size:16px!important}
@@ -54,6 +55,9 @@
 
 <div class="overlay" id="ov"><div class="panel">
   <h2>Palisades Pursuit</h2>
+  <ul class="tips"><li>Steer with the arrows and hold to fire.</li><li>Stop the Syndicate’s cars.</li><li>Don’t hit regular drivers.</li></ul>
+  <button id="go">Start the chase</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>You're <b>Agent Jett</b> in the <b>Night Hawk</b>, racing up the Palisades Parkway. The Syndicate wants you off the road. 🕶️</p>
   <div class="grid">
   ◀ ▶ <b>steer</b> &nbsp;·&nbsp; 🔫 <b>hold to fire</b> &nbsp;·&nbsp; 🎁 <b>use gadget</b><br>
@@ -66,7 +70,7 @@
   🚕 Don't hit regular drivers (−250).
   </div>
   <p class="small">Free cars for the first 60 seconds. Keys: arrows steer, Space fires, G uses a gadget.</p>
-  <button id="go">Start the chase</button>
+  </details>
 </div></div>
 
 <div class="overlay hidden" id="pick"><div class="panel">

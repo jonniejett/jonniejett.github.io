@@ -1,0 +1,11 @@
+/* Start screens: a title, a few tips, a big button, and everything else under "How to play" */
+.panel{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+.tips{list-style:none;margin:14px 0 16px;padding:0;font-size:18px;line-height:1.35;text-align:center;text-wrap:balance}
+.tips li{margin:9px 0}
+.tips~#go{width:100%;font-size:21px;padding-block:15px}
+.howto{margin-top:10px;text-align:left}
+.howto summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.howto[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.howto summary:focus-visible{outline:3px solid currentColor;outline-offset:-3px;border-radius:10px}

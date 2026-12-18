@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Nyack Bagels – Jonnie's Game Room</title>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#1d3b33;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;overflow:hidden}
@@ -52,12 +53,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Nyack Bagels</h2>
+  <ul class="tips"><li>Tap a counter, then tap again to slide a bagel.</li><li>Fill every order before customers reach you.</li><li>Catch the empty plates.</li></ul>
+  <p class="small" id="best"></p>
+  <button id="go">Open the shop</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>It's the morning rush on Main Street. Slide fresh bagels down the counters before hungry customers reach you.</p>
   <p>Each counter has its own bagel: Everything, Sesame, Poppy and Plain. The bubble shows how many a customer wants. Send them all, and they tip when they're full.</p>
   <p>Catch the empty plates when they slide back, and don't let a bagel fly off the end of the counter.</p>
   <p class="small">Phone: tap a counter to move there, tap it again to slide a bagel. Or use the buttons. Keyboard: ↑ ↓ to move, Space to slide.</p>
-  <p class="small" id="best"></p>
-  <button id="go">Open the shop</button>
+  </details>
 </div></div>
 <script>
 {

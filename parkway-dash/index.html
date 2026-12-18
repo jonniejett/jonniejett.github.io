@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Parkway Dash 3D: WNFD 24 – Jonnie's Game Room</title>
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;overflow:hidden}
@@ -41,11 +42,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <div class="center"><b id="score">0</b><small id="best">Best 0</small></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Parkway Dash <span>3D</span></h2>
+  <ul class="tips"><li>Swipe or tap to change lanes.</li><li>Dodge the traffic and the deer.</li><li>Race to the fire and put it out.</li></ul>
+  <button id="go">Start driving</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Drive the <b>WNFD 24</b> fire truck up the Palisades Parkway as far as you can, from daylight into the night. 🚒</p>
   <p>👆 <b>Swipe</b> or <b>tap</b> left/right to change lanes.<br>⌨️ Arrow keys work too.</p>
   <p>🔥 Race to the fire up ahead and put it out for <b>+500</b>!</p>
   <p>Dodge 🦌 deer, 🦃 turkeys, 🏍️ motorcycles, rolling tires, potholes, cones and cars that change lanes (watch their blinkers!).<br>Grab 🥯 bagels and ⛽ gas for bonus points.</p>
-  <button id="go">Start driving</button>
+  </details>
 </div></div>
 
 <script type="module">

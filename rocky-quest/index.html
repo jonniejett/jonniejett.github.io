@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rocky's Rockland Quest – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ffb347}
 #pad{position:fixed;left:0;right:0;bottom:0;padding:8px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-end;z-index:6;pointer-events:none}
@@ -571,9 +572,11 @@ function showMap(){state='map';sel=clamp(sel,0,unlocked-1);const allDone=done.le
   const [rx,ry]=NODES[sel];s+=`<text x="${rx}" y="${ry-26}" font-size="24" text-anchor="middle">🦝</text></svg>`;
   panel(`<h2>Rocky's <span>Rockland Quest</span></h2>${s}<div id="lvName">${sel+1}. ${THEMES[sel].icon} ${THEMES[sel].name}</div><p style="font-size:13px;opacity:.75">${allDone?'🏆 You beat King Grumbler! Replay any world for a high score.':'Tap a world, then Play. Beat a world to unlock the next.'}  Best: ${best}</p><div class="row"><button class="alt" id="how">How to play</button><button id="go">Play ▶</button></div>`,true);
   $('panel').querySelectorAll('.node').forEach(n=>n.onclick=()=>{const i=+n.dataset.i;if(i<unlocked){sel=i;showMap()}});
-  $('go').onclick=()=>{audio();startLevel(sel)};$('how').onclick=showHow}
-function showHow(){state='title';panel(`<h2>Rocky's <span>Rockland Quest</span></h2><p>King Grumbler and his angry acorns stole every snack in Rockland! Help <b>Rocky the raccoon</b> run from Harriman Woods all the way to High Tor Fort.</p>
-  <p>◀ ▶ move · <b>JUMP</b> (hold for higher) · hold <b>RUN</b> to go faster</p><p>🦶 Stomp Grumblers, bees and crows. Don't stomp spiky hedgehogs!</p><p>📦 Bump crates from below: 🥯 Bagel = Big Rocky · 🌶️ Hot Sauce = throw fireballs · 🪁 Kite = glide · ⛑️ WNFD helmet = unstoppable</p><p>🌰 Grab 50 acorns for an extra life. 🔔 Jump high at the finish gate for a bonus!</p><button id="go">To the map 🗺️</button>`);$('go').onclick=()=>{audio();showMap()}}
+  $('go').onclick=()=>{audio();startLevel(sel)};$('how').onclick=()=>showHow(true)}
+function showHow(full){state='title';panel(`<h2>Rocky's <span>Rockland Quest</span></h2><ul class="tips"><li>Run and jump to the finish gate.</li><li>Stomp Grumblers, but not hedgehogs.</li><li>Bump crates for power-ups.</li></ul><button id="go">To the map 🗺️</button><details class="howto"${full?' open':''}><summary onkeydown="event.stopPropagation()">How to play</summary>
+<p>King Grumbler and his angry acorns stole every snack in Rockland! Help <b>Rocky the raccoon</b> run from Harriman Woods all the way to High Tor Fort.</p>
+  <p>◀ ▶ move · <b>JUMP</b> (hold for higher) · hold <b>RUN</b> to go faster</p><p>🦶 Stomp Grumblers, bees and crows. Don't stomp spiky hedgehogs!</p><p>📦 Bump crates from below: 🥯 Bagel = Big Rocky · 🌶️ Hot Sauce = throw fireballs · 🪁 Kite = glide · ⛑️ WNFD helmet = unstoppable</p><p>🌰 Grab 50 acorns for an extra life. 🔔 Jump high at the finish gate for a bonus!</p>
+  </details>`);$('go').onclick=()=>{audio();showMap()}}
 
 // ---------- input ----------
 function bindBtn(el,key){const on=e=>{e.preventDefault();audio();if(!I[key])I[key+'P']=true;I[key]=true;el.classList.add('on')},off=e=>{I[key]=false;el.classList.remove('on')};

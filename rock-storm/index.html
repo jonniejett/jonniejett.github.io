@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Rock Storm – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 html,body{background:#020308}
 .lcol{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -520,12 +521,16 @@ const ov=$('ov'),panel=$('panel');
 function show(html,wide=false){panel.innerHTML=html;panel.classList.toggle('wide',wide);ov.classList.remove('hidden')}
 function hide(){ov.classList.add('hidden')}
 function menu(){state='menu';show(`<h2>ROCK <span>STORM</span></h2>
+  <ul class="tips"><li>Tap to aim. Hold to fly.</li><li>Your cannons fire on their own.</li><li>Blast every rock.</li></ul>
+  <button class="main" id="go">Launch 🚀</button><p class="sub">Best score: ${best.toLocaleString()}</p>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Blast your way through the asteroid belt, one sector at a time.</p>
   <p>👆 <b>Tap</b> to aim. <b>Hold</b> to fly toward your finger. Your cannons fire on their own.</p>
   <p>🌀 <b>Warp</b> jumps you across space. 💥 <b>Nova</b> fills up as you blast rocks and grab 💚 gems.</p>
   <p>🪨 New rocks show up as you go: 💎 crystal (gems inside), 🧊 ice (shatters into 3), 🔥 magma (explodes!) and 🔩 iron (tough).</p>
   <p>🌌 Every sector changes the rules: meteor showers, black holes, ion storms, the dark… plus a giant boss every 5th sector. Pick a ship upgrade after each one.</p>
-  <button class="main" id="go">Launch 🚀</button><p class="sub">Best score: ${best.toLocaleString()} · Keyboard: arrows, X warp, Z nova</p>`);$('go').onclick=()=>{hide();newGame()}}
+  <p class="sub">Keyboard: arrows, X warp, Z nova</p>
+  </details>`);$('go').onclick=()=>{hide();newGame()}}
 function sectorClear(){state='upgrade';setThrust(false);S.clear();const bonus=500*sector,flawless=sectorDeaths===0?1000:0;addScore(bonus+flawless);
   const avail=UPS.filter(u=>(up[u.id]||0)<u.max);const ch=[];while(ch.length<3&&avail.length)ch.push(avail.splice(Math.floor(Math.random()*avail.length),1)[0]);
   show(`<h2>Sector ${sector} <span>clear!</span></h2><div class="stats">Sector bonus <b>+${bonus.toLocaleString()}</b>${flawless?`<br>Flawless (no ships lost) <b>+1,000</b>`:''}</div><p>Choose an upgrade:</p>

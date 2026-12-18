@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Bear Mountain Wingsuit – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ff8a2a}
 #speedfx{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(255,255,255,.08) 70%,rgba(255,255,255,.22) 100%);transition:opacity .2s}
@@ -29,11 +30,14 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Bear Mountain <span>Wingsuit</span></h2>
+  <ul class="tips"><li>Hold left or right to turn. Hold both to dive.</li><li>Fly through the rings.</li><li>Don’t hit a hill.</li></ul>
+  <button id="go">Jump! 🪂</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Jump off the top of Bear Mountain and fly the valleys of Harriman State Park in a wingsuit.</p>
   <p>👈 <b>Hold the left side</b> of the screen to turn left.<br>👉 <b>Hold the right side</b> to turn right.<br>✌️ <b>Hold both sides</b> to dive low and fast.</p>
   <p style="font-size:13px;opacity:.8">The wingsuit keeps you at a safe height on its own, so just steer!</p>
   <p>💫 Steer through <b>rings</b> for points and speed. Diving close to the ground gives double points, but don't hit a hill!</p>
-  <button id="go">Jump! 🪂</button>
+  </details>
 </div></div>
 
 <script type="module">

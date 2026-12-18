@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rockland Links Golf – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .hud .left{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .hud .left a{cursor:pointer}
@@ -60,12 +61,15 @@ table.card tr.cur td{background:rgba(255,224,122,.15)}
 
 <div class="overlay" id="ov"><div class="panel">
   <h2>⛳ Rockland Links</h2>
-  <p>A full 9-hole course around Rockland, with real clubs, wind, sand, water and trees.</p>
-  <p><b>Slide your finger left or right</b> to aim (or use ⟲ ⟳, or tap the 🗺️ map where you want to hit). Then <b>pull down</b> anywhere and let go to swing. The ring shows where the ball will land without wind.</p>
-  <p class="small">◀ ▶ change club · on the green, dots show how your putt will break · 📋 scorecard</p>
+  <ul class="tips"><li>Slide left or right to aim.</li><li>Pull down and let go to swing.</li></ul>
   <p><b>Players</b></p>
   <div class="chips" id="pc"><button class="chip sel" data-n="1">1</button><button class="chip" data-n="2">2</button><button class="chip" data-n="3">3</button><button class="chip" data-n="4">4</button></div>
   <button id="go">Tee off</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
+  <p>A full 9-hole course around Rockland, with real clubs, wind, sand, water and trees.</p>
+  <p><b>Slide your finger left or right</b> to aim (or use ⟲ ⟳, or tap the 🗺️ map where you want to hit). Then <b>pull down</b> anywhere and let go to swing. The ring shows where the ball will land without wind.</p>
+  <p class="small">◀ ▶ change club · on the green, dots show how your putt will break · 📋 scorecard</p>
+  </details>
 </div></div>
 <div class="overlay hidden" id="cardOv"><div class="panel"><h2 id="cardTitle">Scorecard</h2><div id="cardBody"></div><button id="cardBtn">Next hole ▶</button></div></div>
 

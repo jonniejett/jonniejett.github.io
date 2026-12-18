@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Skyline Agent – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ff3b5c}
 #pad{position:fixed;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-end;z-index:6;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0))}
@@ -35,12 +36,15 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Skyline <span>Agent</span></h2>
+  <ul class="tips"><li>Grab every secret file behind the red doors.</li><li>Ride down to the garage and escape.</li></ul>
+  <button id="go">Drop in 🕶️</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>You've dropped onto the roof of an enemy tower. Work your way down, grab every 📁 <b>secret file</b> behind the <b style="color:#ff5a6a">red doors</b>, and escape in the getaway car in the garage.</p>
   <p>◀ ▶ walk · <b>▲</b> jump or go into a door · <b>▼</b> duck · <b>FIRE</b> shoot</p>
   <p>🚪 Duck into <b>any door</b> to hide from bullets, then press any button to step back out. 🪜 Every floor has an <b>UP</b> escalator at one end and a <b>DOWN</b> escalator at the other. Just walk onto one to ride it.</p>
   <p>💡 Jump and shoot a ceiling lamp to drop it on agents below. Duck under high shots, jump over low ones.</p>
   <p style="font-size:13px;opacity:.8">Elevators go up and down on their own and stop at every floor. Step in, and step off when it stops at the floor you want. The map on the right shows where the files are.</p>
-  <button id="go">Drop in 🕶️</button>
+  </details>
 </div></div>
 
 <script type="module">

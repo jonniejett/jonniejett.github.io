@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Jungle Quest – Jonnie's Game Room</title>
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0c1a10;color:#f3ead2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -434,10 +435,13 @@ let begun=false;
 function showIntro(){
   const live=begun&&G&&!G.over;
   showOverlay(`<h2>🌴 Jungle Quest</h2>
+  <ul class="tips"><li>Find the Golden Idol.</li><li>Bring it back to Base Camp.</li><li>Watch out for wild animals.</li></ul>
+  <button onclick="${live?'resume()':'start()'}">${live?'Back to the jungle':'Start adventure'}</button>
+  <details class="howto"${live?' open':''}><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Somewhere in this jungle is the <b>Golden Idol</b>. Find it and carry it back to <b>Base Camp</b>.</p>
   <p>🗝️ Temples are locked: find the right key to open each gate.<br>🗡️ Carry the machete to scare off wild animals.<br>🐅🐊🐍 Without it, one bite sends you back to camp.<br>🐒 Watch out for the monkey. It loves to steal things!</p>
   <p>You can carry <b>one item</b> at a time. Walk over an item to pick it up, and tap <b>Drop</b> to put it down.</p>
-  <button onclick="${live?'resume()':'start()'}">${live?'Back to the jungle':'Start adventure'}</button>`);
+  </details>`);
 }
 function resume(){ ov.classList.add('hidden'); }
 function start(){ begun=true; newGame(); resize(); ov.classList.add('hidden'); running=true; }

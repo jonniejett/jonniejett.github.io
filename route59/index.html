@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Route 59 Crossing – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#7ad84a}
 #pad{position:fixed;left:0;right:0;bottom:0;padding:8px 12px max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:10px;z-index:6;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.45),rgba(0,0,0,0))}
@@ -31,11 +32,14 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Route 59 <span>Crossing</span></h2>
+  <ul class="tips"><li>Tap to hop forward, or swipe to go any way.</li><li>Dodge the cars and ride the logs.</li><li>Fill all 5 docks.</li></ul>
+  <button id="go">Let's go! 🦝</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Help <b>Rocky the raccoon</b> get home! Cross busy Route 59, then hop across the Hudson on logs and rafts to the Nyack docks.</p>
   <p>👆 <b>Tap</b> the screen to hop forward, or <b>swipe</b> any direction. The arrow buttons work too.</p>
   <p>🚗 Don't get hit. 🌊 Don't fall in the river: ride the logs and rafts, but watch out for rafts that sink!</p>
   <p>🏠 Fill all 5 docks to clear the level. 🥯 Grab a bagel in a dock for bonus points.</p>
-  <button id="go">Let's go! 🦝</button>
+  </details>
 </div></div>
 
 <script type="module">

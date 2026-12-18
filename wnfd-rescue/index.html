@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>WNFD Rescue – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ff5a3c}
 #map{position:fixed;right:14px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);width:120px;height:120px;border-radius:16px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);z-index:5;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -36,12 +37,15 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>WNFD <span>Rescue</span></h2>
+  <ul class="tips"><li>Left thumb drives. Right thumb sprays.</li><li>Follow the arrow to the fire.</li><li>Save the houses before they burn down.</li></ul>
+  <button id="go">Respond! 🚒</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>You're driving <b>WNFD 24</b>. Houses around town are catching fire. Get there fast and put them out!</p>
   <p>🕹️ <b>Left thumb:</b> drag to drive.<br>💧 <b>Right thumb:</b> hold your finger on the flames to spray the hose.</p>
   <p>Follow the arrow and the 🔥 on the map. Your water tank runs out, so refill at a red <b>hydrant</b> or the station.</p>
   <p>If 3 houses burn down, it's game over.</p>
   <p style="font-size:13px;opacity:.75">Keyboard: WASD / arrows to drive, hold the mouse on the fire to spray.</p>
-  <button id="go">Respond! 🚒</button>
+  </details>
 </div></div>
 
 <script type="module">

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Moo-tillery</title>
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8cc8ee;touch-action:none;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -108,10 +109,12 @@ body.inmenu #top,body.inmenu #status,body.inmenu #controls{display:none}
   <h1>MOO-TILLERY</h1>
   <div class="sub">Battle for the Island Farm</div>
   <div class="art">🐄💥🌾🐄</div>
+  <ul class="tips"><li>Drag to aim, set the power, then fire.</li><li>Knock out the other herd.</li></ul>
   <button class="big" id="botBtn">🤖 Play vs Farmer Bot</button>
   <div class="row">Bot skill <div class="seg" id="diffSeg"><button data-v="0">Easy</button><button data-v="1" class="on">Normal</button><button data-v="2">Hard</button></div></div>
   <button class="big alt" id="twoBtn">👥 2 Players — pass the phone</button>
   <div class="row">Cows per herd <div class="seg" id="sizeSeg"><button data-v="2">2</button><button data-v="3" class="on">3</button><button data-v="4">4</button></div></div>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <div class="how">
     <b>Drag</b> left/right to turn, up/down to aim higher or lower.<br>
     Slide the <b>power bar</b> up or down, then tap <b>FIRE</b>. The dots show the start of your shot's curve.<br>The <b>map</b> in the corner shows every cow — tap it to see the whole island.<br>
@@ -119,6 +122,7 @@ body.inmenu #top,body.inmenu #status,body.inmenu #controls{display:none}
     Knock the other herd out cold or into the water. Watch the <b>wind</b> and the windmill!<br>
     🥔 Spud · 🌾 bouncy Hay Bale · 🌽 Corn Cob pops into bits · 🥛 Milk Churn = big boom. Grab supply crates 📦.
   </div>
+  </details>
   <a class="back" href="https://jonniejett.github.io/">← Back to Game Room</a>
 </div></div>
 

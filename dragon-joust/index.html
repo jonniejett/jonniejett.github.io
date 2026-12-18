@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Dragon Joust – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ff7a2a}
 .tapbtn{position:fixed;bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5;pointer-events:none;transition:transform .07s,background .07s;text-align:center;line-height:1.1}
@@ -26,11 +27,14 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Dragon <span>Joust</span></h2>
+  <ul class="tips"><li>Tap left or right to flap that way.</li><li>Hit enemies from above.</li><li>Grab their eggs and stay out of the lava.</li></ul>
+  <button id="go">Joust! 🐉</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>Ride your dragon over the lava and knock the enemy knights off their dragons!</p>
   <p>👉 <b>Tap the right side</b> to flap and fly right.<br>👈 <b>Tap the left side</b> to flap and fly left.<br>Tap faster to climb higher.</p>
   <p>⚔️ Crash into an enemy while you're <b>higher</b> than them to win. If they're higher, you lose a dragon.</p>
   <p>🥚 Grab the eggs they drop before they hatch! Stay out of the 🔥 lava.</p>
-  <button id="go">Joust! 🐉</button>
+  </details>
 </div></div>
 
 <script type="module">

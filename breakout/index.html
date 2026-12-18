@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Angry, Annoyed &amp; Amused Breakout – Jonnie's Game Room</title>
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 20%,#1f1a1a,#0a0a0a 70%);color:#f2eee6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;overflow:hidden}
@@ -29,12 +30,15 @@ canvas{height:100%;max-width:100%;aspect-ratio:9/16;border-radius:14px;box-shado
     <canvas id="c" width="360" height="640"></canvas>
     <div class="overlay" id="ov"><div class="panel" id="panel">
       <h2><span class="r">Angry,</span> <span class="y">Annoyed</span> &amp; <span class="g">Amused</span><br>Breakout</h2>
+  <ul class="tips"><li>Drag to move the paddle.</li><li>Smash the bricks to uncover the logo.</li><li>Catch the power-ups.</li></ul>
+      <button id="go">Start</button>
+      <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
       <p>Smash the bricks to uncover the podcast logo hiding behind them!</p>
       <p>👆 Drag your finger to move the paddle.<br>⌨️ Or use the arrow keys / mouse.</p>
       <p>You get 3 balls. Clear the wall to go to the next level.</p>
       <p>Some bricks drop power-ups. Catch them with your paddle!<br><b style="color:#69b83c">×3</b> triple ball · <b style="color:#f0b84a">↔</b> wide paddle · 🔥 fireball · 🐢 slow ball · 🎙️ extra ball</p>
-      <button id="go">Start</button>
-    </div></div>
+  </details>
+</div></div>
   </div>
 </div>
 <script>

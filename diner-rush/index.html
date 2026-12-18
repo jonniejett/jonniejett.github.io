@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Diner Rush – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ff5aa0}
 #pad{position:fixed;right:max(12px,env(safe-area-inset-right));left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;z-index:6;pointer-events:none}
@@ -28,12 +29,15 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Diner <span>Rush</span></h2>
+  <ul class="tips"><li>Tap a counter to slide a coffee down it.</li><li>Push every customer out the door.</li><li>Catch the empty mugs.</li></ul>
+  <button id="go">Open the diner ☕</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>It's the breakfast rush at the <b>Rockland Diner</b> and you're working all four counters!</p>
   <p>👆 <b>Tap a counter</b> to run there and slide a coffee down it. Or use ▲ ▼ to switch counters and <b>☕ SLIDE</b> to send one.</p>
   <p>☕ Each coffee pushes a customer back toward the door. Push them all the way out to serve them.</p>
   <p>🔁 When a customer finishes, they slide the empty mug back. <b>Be at that counter to catch it!</b></p>
   <p>❌ You lose a cup if a customer reaches you, a coffee slides off the end with nobody to catch it, or you miss an empty mug. 💵 Tap tips for bonus points.</p>
-  <button id="go">Open the diner ☕</button>
+  </details>
 </div></div>
 
 <script type="module">

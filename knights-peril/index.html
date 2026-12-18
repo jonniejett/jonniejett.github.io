@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Knight's Peril – Jonnie's Game Room</title>
 <link rel="stylesheet" href="../lib/game-shell.css">
+<link rel="stylesheet" href="../lib/start.css">
 <style>
 .panel h2 span{color:#ffb84a}
 #pad{position:fixed;left:0;right:0;bottom:0;padding:8px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;z-index:6;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
@@ -52,12 +53,15 @@
 <div class="banner" id="banner"></div>
 <div class="overlay" id="ov"><div class="panel" id="panel">
   <h2>Knight's <span>Peril</span></h2>
+  <ul class="tips"><li>When an icon flashes, make that move fast.</li><li>Choose your own path through the Keep.</li></ul>
+  <button id="go">Enter the Keep 🗡️</button>
+  <details class="howto"><summary onkeydown="event.stopPropagation()">How to play</summary>
   <p>The emerald dragon <b>Cindermaw</b> has locked old wizard <b>Bram</b> in a cage deep inside Blackthorn Keep. Guide <b>Sir Rowan</b> through 10 deadly rooms to set him free!</p>
   <p>⚡ When danger strikes, a <b>glowing icon</b> flashes. Hit that move before the ring runs out:</p>
   <p>▲ jump · ▼ duck · ◀ back off · ▶ dash ahead · ⚔️ swing your sword</p>
   <p>🔀 <b>Your choices matter!</b> Pick which doors to take, whether to fight or slip past enemies, and which treasures to grab. Different choices lead to different rooms and <b>different endings</b>.</p>
   <p style="font-size:13px;opacity:.85">Swipe works too, and tapping the screen swings the sword. Wrong move or too slow? Sir Rowan meets a silly end and tries again. You have 5 lives.</p>
-  <button id="go">Enter the Keep 🗡️</button>
+  </details>
 </div></div>
 
 <script type="module">
