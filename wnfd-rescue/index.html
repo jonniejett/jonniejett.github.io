@@ -10,6 +10,7 @@
 #map{position:fixed;right:14px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);width:120px;height:120px;border-radius:16px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);z-index:5;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .meters{position:fixed;left:14px;top:calc(max(10px,env(safe-area-inset-top)) + 44px);display:flex;flex-direction:column;gap:8px;z-index:5;pointer-events:none}
 .meter{width:150px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px 9px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media (max-width:480px){.meter{width:138px}}
 .meter .bar{height:7px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden}
 .meter .bar i{display:block;height:100%;width:100%}
 .hint{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;font-size:12px;opacity:.7;pointer-events:none;z-index:5;text-shadow:0 1px 4px #000}
@@ -215,12 +216,12 @@ let wi=0;
 const streamMat=new THREE.MeshBasicMaterial({color:0xaee4ff,transparent:true,opacity:.75,depthWrite:false});let stream=new THREE.Mesh(new THREE.BufferGeometry(),streamMat);stream.visible=false;scene.add(stream);
 
 // ---------- game state ----------
-let state='menu',tx=0,tz=16,yaw=Math.PI,spd=0,score=0,firesOut=0,lost=0,tank=100,fire=null,nextFireT=0,lastT=0,aim=null,sprayOn=false,camYaw=0,gameTime=0;
+let state='menu',tx=-6,tz=31,yaw=-Math.PI/2,spd=0,score=0,firesOut=0,lost=0,tank=100,fire=null,nextFireT=0,lastT=0,aim=null,sprayOn=false,camYaw=-Math.PI/2,gameTime=0;
 function setStrikes(){$('strikes').textContent='🏠'.repeat(3-lost)+'🔥'.repeat(lost)}
 function startFire(){const pool=houses.filter(h=>!h.burned&&(!fire||h!==fire.h)&&Math.hypot(h.x-tx,h.z-tz)>60);const h=pool[Math.random()*pool.length|0];if(!h)return;
   const dur=Math.max(40,85-firesOut*4);fire={h,hp:100,time:dur,dur,out:false,outT:0};banner($('banner'),'🚨 Fire reported!',1500);vibrate(60);
   fireLight.position.set(h.x,h.h+4,h.z)}
-function reset(){tx=0;tz=16;yaw=Math.PI;camYaw=Math.PI;spd=0;score=0;firesOut=0;lost=0;tank=100;fire=null;nextFireT=1.5;gameTime=0;
+function reset(){tx=-6;tz=31;yaw=camYaw=-Math.PI/2;/* on the road beside the station, so its roof never blocks the view */spd=0;score=0;firesOut=0;lost=0;tank=100;fire=null;nextFireT=1.5;gameTime=0;
   for(const h of houses){h.burned=false;h.wallM.color.setHex(h.wallM.userData.orig??h.wallM.color.getHex());h.wallM.userData.orig=h.wallM.color.getHex();h.roof.visible=true}
   setStrikes()}
 function burnDown(){const h=fire.h;h.burned=true;h.wallM.color.setHex(0x1c1a18);h.roof.visible=false;lost++;setStrikes();banner($('banner'),'💥 The house burned down!',1800);vibrate(300);fire=null;nextFireT=3;
@@ -238,7 +239,7 @@ function aimAt(cx,cy){ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFr
   if(fire){const box3=new THREE.Box3(new THREE.Vector3(fire.h.x-fire.h.w/2-1,0,fire.h.z-fire.h.d/2-1),new THREE.Vector3(fire.h.x+fire.h.w/2+1,fire.h.h+5,fire.h.z+fire.h.d/2+1));const p=ray.ray.intersectBox(box3,new THREE.Vector3());if(p){aim=p;return}}
   if(ray.ray.intersectPlane(plane,hit))aim=hit.clone()}
 
-const camPos=new THREE.Vector3(0,12,30);
+const camPos=new THREE.Vector3(-26,24,31);
 function update(dt){const t=performance.now();
   if(state==='play')gameTime+=dt;
   // input

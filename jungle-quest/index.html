@@ -20,7 +20,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #drop{width:110px;height:110px;border-radius:50%;border:none;font:800 18px system-ui,sans-serif;color:#2b1d05;background:radial-gradient(circle at 35% 35%,#ffe08a,#e0a82a);box-shadow:0 6px 16px rgba(0,0,0,.5);touch-action:none}
 #drop:active{transform:scale(.94)}
 .hint{font-size:13px;color:#9fb88c;text-align:center}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:radial-gradient(circle,rgba(10,25,12,.75),rgba(5,12,6,.92));z-index:3}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;text-align:center;padding:18px;background:radial-gradient(circle,rgba(10,25,12,.75),rgba(5,12,6,.92));z-index:3}
 .overlay h2{margin:0 0 8px;font-size:clamp(26px,6vw,44px);color:#f5c542;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 3px 0 #3b2a05}
 .overlay p{margin:4px 0;max-width:520px;font-size:clamp(13px,3.2vw,16px);line-height:1.45;color:#dfe9cf}
 .overlay button{margin-top:14px;font:800 18px system-ui,sans-serif;padding:12px 28px;border-radius:12px;border:none;background:linear-gradient(180deg,#ffd76a,#e0a82a);color:#2b1d05;box-shadow:0 5px 0 #7a5a10;cursor:pointer}
@@ -35,6 +35,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
   #stick{width:130px;height:130px} #drop{width:90px;height:90px}
   .hint{display:none}
 }
+/* Phones: the story screen gets the whole page, not just the small game window */
+@media (max-width:600px),(max-height:520px){ .overlay{position:fixed;inset:44px 0 0;z-index:10;background:rgba(8,20,10,.96)} }
+@media (max-height:520px){ .overlay{inset:0} }
+/* Upright phones: a taller window that follows the explorer (see VW/CX below) */
+@media (max-width:600px) and (orientation:portrait){ .stage{aspect-ratio:9/10;width:min(100%,(100vh - 300px)*.9);width:min(100%,(100dvh - 300px)*.9)} }
 </style>
 </head>
 <body>
@@ -143,8 +148,9 @@ document.getElementById('drop').addEventListener('pointerdown',e=>{ e.preventDef
 // tap-to-move on the game screen too
 const cv=document.getElementById('c');
 let tapTarget=null;
-cv.addEventListener('pointerdown',e=>{ const r=cv.getBoundingClientRect(); tapTarget={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}; });
-cv.addEventListener('pointermove',e=>{ if(tapTarget&&e.buttons){ const r=cv.getBoundingClientRect(); tapTarget={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}; }});
+let VW=W, CX=0; // how much of the room's width is on screen, and where that view starts
+cv.addEventListener('pointerdown',e=>{ const r=cv.getBoundingClientRect(); tapTarget={x:(e.clientX-r.left)/r.width*VW,y:(e.clientY-r.top)/r.height*H}; });
+cv.addEventListener('pointermove',e=>{ if(tapTarget&&e.buttons){ const r=cv.getBoundingClientRect(); tapTarget={x:(e.clientX-r.left)/r.width*VW,y:(e.clientY-r.top)/r.height*H}; }});
 addEventListener('pointerup',()=>{ tapTarget=null; });
 function buzz(p){ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
 
@@ -195,7 +201,7 @@ function update(dt){
   let mx=(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['a']?1:0);
   let my=(keys['arrowdown']||keys['s']?1:0)-(keys['arrowup']||keys['w']?1:0);
   if(stick.x||stick.y){ mx=stick.x; my=stick.y; }
-  else if(tapTarget&&!mx&&!my){ const dx=tapTarget.x-G.px, dy=tapTarget.y-G.py, m=Math.hypot(dx,dy); if(m>8){ mx=dx/m; my=dy/m; } }
+  else if(tapTarget&&!mx&&!my){ const dx=tapTarget.x+CX-G.px, dy=tapTarget.y-G.py, m=Math.hypot(dx,dy); if(m>8){ mx=dx/m; my=dy/m; } }
   const m=Math.hypot(mx,my); if(m>1){ mx/=m; my/=m; }
   const sp=165;
   const o={x:G.px,y:G.py}; moveBody(o,G.room,mx*sp*dt,my*sp*dt,12,false); G.px=o.x; G.py=o.y;
@@ -291,7 +297,7 @@ function win(){
 
 /* ======================= DRAWING ======================= */
 const ctx=cv.getContext('2d');
-function resize(){ const dpr=Math.min(2,window.devicePixelRatio||1); cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); roomCache={}; }
+function resize(){ VW=matchMedia('(max-width:600px) and (orientation:portrait)').matches?H*.9:W; const dpr=Math.min(2,window.devicePixelRatio||1); cv.width=VW*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); roomCache={}; }
 addEventListener('resize',resize);
 let roomCache={};
 function rnd(x,y,s){ const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453; return n-Math.floor(n); }
@@ -362,8 +368,10 @@ function drawPlayer(t){
 }
 function draw(t){
   const room=G.room;
+  CX=Math.max(0,Math.min(W-VW,G.px-VW/2));
   ctx.save();
   if(G.shake>0) ctx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+  ctx.save(); ctx.translate(-CX,0);
   ctx.drawImage(roomCanvas(room),0,0,W,H);
   // animated water shimmer
   const map=ROOMS[room].map;
@@ -394,8 +402,9 @@ function draw(t){
   G.particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life/.7); ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,7); ctx.fill(); }); ctx.globalAlpha=1;
   // fireflies
   for(let i=0;i<7;i++){ const fx=(Math.sin(t*.3+i*9.1)*.5+.5)*W, fy=(Math.cos(t*.23+i*4.7)*.5+.5)*H, a=.4+.4*Math.sin(t*3+i); ctx.fillStyle=`rgba(230,255,140,${a})`; ctx.beginPath(); ctx.arc(fx,fy,2.2,0,7); ctx.fill(); }
+  ctx.restore();
   // vignette
-  const v=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,10,0,.55)'); ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+  const v=ctx.createRadialGradient(VW/2,H/2,H*.35,VW/2,H/2,H*.85); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,10,0,.55)'); ctx.fillStyle=v; ctx.fillRect(0,0,VW,H);
   ctx.restore();
   drawHUD();
 }
@@ -406,10 +415,10 @@ function drawHUD(){
   ctx.fillText(G.held?'Holding:':'Hands empty',hx+6,27);
   if(G.held){ ctx.save(); ctx.translate(hx+84,27); ctx.scale(.75,.75); drawItem(G.held,0,0,0); ctx.restore(); }
   const t=Math.round(G.time), mm=Math.floor(t/60), ss=String(t%60).padStart(2,'0');
-  ctx.fillStyle='rgba(10,20,10,.55)'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(W-80,8,72,38,10):ctx.rect(W-80,8,72,38); ctx.fill();
-  ctx.fillStyle='#f3ead2'; ctx.textAlign='center'; ctx.font='700 16px system-ui,sans-serif'; ctx.fillText(`⏱ ${mm}:${ss}`,W-44,27);
-  if(G.banner>0){ ctx.globalAlpha=Math.min(1,G.banner); ctx.font='800 26px system-ui,sans-serif'; ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillText(ROOMS[G.room].name,W/2+2,H*.22+2); ctx.fillStyle='#f5e3a8'; ctx.fillText(ROOMS[G.room].name,W/2,H*.22); ctx.globalAlpha=1; }
-  if(G.toastT>0){ ctx.globalAlpha=Math.min(1,G.toastT*2); ctx.font='600 16px system-ui,sans-serif'; const w=ctx.measureText(G.toast).width+28; ctx.fillStyle='rgba(10,20,10,.8)'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(W/2-w/2,H-48,w,34,10):ctx.rect(W/2-w/2,H-48,w,34); ctx.fill(); ctx.fillStyle='#fff3cf'; ctx.fillText(G.toast,W/2,H-31); ctx.globalAlpha=1; }
+  ctx.fillStyle='rgba(10,20,10,.55)'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(VW-80,8,72,38,10):ctx.rect(VW-80,8,72,38); ctx.fill();
+  ctx.fillStyle='#f3ead2'; ctx.textAlign='center'; ctx.font='700 16px system-ui,sans-serif'; ctx.fillText(`⏱ ${mm}:${ss}`,VW-44,27);
+  if(G.banner>0){ ctx.globalAlpha=Math.min(1,G.banner); ctx.font='800 26px system-ui,sans-serif'; ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillText(ROOMS[G.room].name,VW/2+2,H*.22+2); ctx.fillStyle='#f5e3a8'; ctx.fillText(ROOMS[G.room].name,VW/2,H*.22); ctx.globalAlpha=1; }
+  if(G.toastT>0){ ctx.globalAlpha=Math.min(1,G.toastT*2); ctx.font='600 16px system-ui,sans-serif'; let fs=16; while(ctx.measureText(G.toast).width+28>VW-12&&fs>10) ctx.font=`600 ${--fs}px system-ui,sans-serif`; const w=ctx.measureText(G.toast).width+28; ctx.fillStyle='rgba(10,20,10,.8)'; ctx.beginPath(); ctx.roundRect?ctx.roundRect(VW/2-w/2,H-48,w,34,10):ctx.rect(VW/2-w/2,H-48,w,34); ctx.fill(); ctx.fillStyle='#fff3cf'; ctx.fillText(G.toast,VW/2,H-31); ctx.globalAlpha=1; }
 }
 
 /* ======================= LOOP & SCREENS ======================= */
@@ -432,7 +441,7 @@ function showIntro(){
 }
 function resume(){ ov.classList.add('hidden'); }
 function start(){ begun=true; newGame(); resize(); ov.classList.add('hidden'); running=true; }
-if(matchMedia('(hover:none)').matches) document.getElementById('khint').innerHTML='Use the joystick to move, or touch and hold the screen where you want to walk.<br>📱 Tip: turn your phone sideways for a bigger view.';
+if(matchMedia('(hover:none)').matches) document.getElementById('khint').innerHTML='Use the joystick to move, or touch and hold the screen where you want to walk.<br>📱 Tip: turn your phone sideways to see the whole room.';
 resize(); newGame(); running=true; showIntro();
 requestAnimationFrame(loop);
 // pause world while an overlay is open

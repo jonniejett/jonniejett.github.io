@@ -47,6 +47,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 4px;font-weight:70
 @media(horizontal-viewport-segments:2){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .chip{width:100%;display:flex;align-items:center;gap:6px;padding:6px 8px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--soft);text-align:left;font-size:15px}
 .chip svg{width:28px;height:28px;flex:none}
+@media(max-width:679px){.chip{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;text-align:center}}
 .chip.sel{border-color:var(--acc)}
 .chip.done{opacity:.5;text-decoration:line-through}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
