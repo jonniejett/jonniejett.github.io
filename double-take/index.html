@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Double Take – Jonnie's Game Room</title>
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:400;font-display:swap;src:url("../lib/fonts/barlow-semi-condensed-400-latin.woff2") format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url("../lib/fonts/barlow-semi-condensed-700-latin.woff2") format("woff2")}
+@font-face{font-family:"Zilla Slab";font-weight:700;font-display:swap;src:url("../lib/fonts/zilla-slab-700-latin.woff2") format("woff2")}
+:root{--ink:#1c3354;--crayon:#d4213d;--check:#a9cfe6;--paper:#fff;--yellow:#ffd65a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+/* a diner placemat: blue gingham, white paper, red crayon */
+body{font:400 18px/1.35 "Barlow Semi Condensed",system-ui,sans-serif;color:var(--ink);background-color:#fff;background-image:linear-gradient(90deg,#a9cfe680 50%,#0000 50%),linear-gradient(#a9cfe680 50%,#0000 50%);background-size:36px 36px;-webkit-user-select:none;user-select:none}
+button,a.btn{font:700 18px/1.1 "Barlow Semi Condensed",system-ui;color:#fff;background:var(--ink);border:0;border-radius:10px;min-height:48px;padding:0 16px;display:inline-grid;place-items:center;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button:active,a.btn:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid var(--crayon);outline-offset:2px}
+h1,h2{font-family:"Zilla Slab",Georgia,serif;font-weight:700;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+#home{min-height:100%;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.mat{max-width:940px;margin:0 auto;background:var(--paper);border-radius:14px;padding:16px clamp(14px,3vw,28px) 24px}
+.mat header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;justify-content:space-between}
+h1{font-size:clamp(40px,8vw,60px);line-height:1}
+.mat header p{flex:1 1 100%;margin:0;font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:12px 26px;margin:14px 0 16px}
+fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:10px}
+legend{float:left;padding:0;font-weight:700}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg label{position:relative;min-width:48px;height:44px;padding:0 13px;display:grid;place-items:center;font-weight:700;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:#fff}
+.seg label:has(:focus-visible){outline:4px solid var(--crayon);outline-offset:-4px}
+#pics{display:grid;align-items:start;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (min-width:760px){#pics{grid-template-columns:repeat(3,1fr)}}
+#pics button{display:block;justify-items:normal;align-content:start;padding:0;background:none;color:var(--ink);text-align:left;border-radius:8px}
+#pics svg{display:block;width:100%;height:auto;border-radius:8px}
+#pics b{display:block;font-size:19px;margin-top:7px}#pics span{display:block;font-weight:400;font-size:17px;line-height:1.2}
+#play{position:fixed;inset:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);touch-action:none;overflow:hidden}
+#bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--ink);color:#fff;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+#bar button{background:#33507a;padding:0 12px;min-height:44px}
+#bar button:disabled{opacity:.45}
+#count{text-align:center;font-weight:700;font-size:22px;line-height:1.05;white-space:nowrap}
+#clock{display:block;font-size:18px;color:var(--yellow);font-variant-numeric:tabular-nums}
+#clock.low{color:#ff9aa5}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
+#stage.tall{flex-direction:column}
+.pic{background:#fff;padding:6px;border-radius:6px;line-height:0;flex:none}
+.pic svg{display:block;border-radius:2px;cursor:crosshair}
+#say{flex:none;height:42px;margin:0 auto 6px;padding:0 18px;display:grid;place-items:center;font-weight:700;font-size:19px;background:#fff;border-radius:10px;max-width:96vw;white-space:nowrap}
+.ring path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .45s ease-out forwards}
+.ring.shown path{stroke:var(--ink)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.miss{animation:fade .8s forwards}@keyframes fade{60%{opacity:1}to{opacity:0}}
+.hint{fill:#ffd65a55;stroke:#ffd65a;stroke-width:8;stroke-dasharray:22 14;animation:pulse 1s 4 alternate}@keyframes pulse{from{opacity:.35}to{opacity:1}}
+#ov{position:fixed;inset:0;display:grid;place-items:end center;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:#1c335466}
+#card{background:#fff;border:5px solid var(--crayon);border-radius:14px;padding:18px 20px 20px;width:min(100%,430px);text-align:center;max-height:100%;overflow:auto}
+#card h2{font-size:33px;line-height:1.05}#card p{margin:8px 0 14px;font-size:19px}
+#card .row{display:grid;gap:10px}#card .main{background:var(--crayon);min-height:54px;font-size:20px}
+@media (max-width:420px){h1{font-size:35px}.mat header a.btn{min-height:44px;padding:0 11px;font-size:16px}#bar button{padding:0 9px;font-size:16px}#count{font-size:19px}#say{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.ring path{animation-duration:.01s}.hint{animation:none}}
+</style>
+</head>
+<body>
+<main id="home"><div class="mat">
+  <header><h1>Double Take</h1><a class="btn" href="https://jonniejett.github.io/">← Game Room</a><p>Two pictures look the same, but they aren't. Tap everything that's different.</p></header>
+  <div class="opts">
+    <fieldset><legend>Differences</legend><div class="seg" id="howMany"><label><input type="radio" name="n" value="5">5</label><label><input type="radio" name="n" value="7">7</label><label><input type="radio" name="n" value="10">10</label></div></fieldset>
+    <fieldset><legend>Beat the clock</legend><div class="seg" id="timed"><label><input type="radio" name="t" value="0">Off</label><label><input type="radio" name="t" value="1">On</label></div></fieldset>
+  </div>
+  <div id="pics"></div>
+</div></main>
+<section id="play" hidden>
+  <div id="bar"><button id="back">← Pictures</button><div id="count"><span id="found"></span><span id="clock"></span></div><div><button id="zoom">Zoom in</button> <button id="hint">Hint 3</button></div></div>
+  <div id="stage"><div class="pic"><svg id="A" viewBox="0 0 800 600" role="img"></svg></div><div class="pic"><svg id="B" viewBox="0 0 800 600" role="img"></svg></div></div>
+  <div id="say" role="status"></div>
+</section>
+<div id="ov" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+<script type="module">
+import { SCENES } from './scenes.js';
+import { HITS } from './hits.js';
+const $=id=>document.getElementById(id),svgs=[$('A'),$('B')];
+const get=(k,d)=>{try{const v=localStorage.getItem('dt_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem('dt_'+k,JSON.stringify(v))}catch(e){}};
+let many=get('many',7),timed=get('timed',0),sc=null,diffs=[],found=new Set(),hints=3,secs=0,left=0,running=false,view={x:0,y:0,z:1};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+// sounds
+let ac=null;const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}};
+const tone=(f,t,d=.14,v=.07,type='triangle')=>{if(!ac)return;const T=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.0008,T+d);o.connect(g);g.connect(ac.destination);o.start(T);o.stop(T+d)};
+
+// ---------- picking a picture ----------
+function gallery(){running=false;$('play').hidden=true;$('ov').hidden=true;$('home').hidden=false;
+  $('pics').innerHTML=SCENES.map((s,i)=>{const b=get(`best_${s.id}_${many}`,0);return`<button data-i="${i}"><svg viewBox="0 0 800 600" aria-hidden="true">${s.draw((d,a)=>a,'t'+i)}</svg><b>${s.name}</b><span>${b?`Best time ${mmss(b)}`:'Not played yet'}</span></button>`}).join('');
+  $('pics').querySelectorAll('button').forEach(b=>b.onclick=()=>start(+b.dataset.i))}
+const seg=(id,val,fn)=>$(id).querySelectorAll('input').forEach(r=>{r.checked=+r.value===val;r.onchange=()=>fn(+r.value)});
+seg('howMany',many,v=>{many=v;set('many',v);gallery()});seg('timed',timed,v=>{timed=v;set('timed',v)});
+
+// ---------- one round ----------
+const pad=(b,p)=>[b[0]-p,b[1]-p,b[2]+2*p,b[3]+2*p],hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
+function choose(id,n){const H=HITS[id],recent=get('last_'+id,[]);let best=[];
+  for(let t=0;t<60&&best.length<n;t++){const ids=Object.keys(H).map(k=>[Math.random()+(recent.includes(k)&&t<30?.55:0),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),got=[];
+    for(const k of ids){if(got.length<n&&!got.some(g=>hit(pad(H[g],4),H[k])))got.push(k)}if(got.length>best.length)best=got}
+  set('last_'+id,best);return best.map(k=>({id:k,box:H[k],side:Math.random()<.5?0:1}))}
+function start(i,keep){audio();sc=SCENES[i];sc.i=i;diffs=keep||choose(sc.id,many);found=new Set();hints=3;secs=0;left=diffs.length*15;view={x:0,y:0,z:1};if(timed===2)timed=1;
+  svgs.forEach((v,s)=>{v.innerHTML=sc.draw((d,a,b)=>diffs.some(f=>f.id===d&&f.side===s)?b:a,'p'+s)+'<g class="marks"></g>';v.setAttribute('aria-label',`${sc.name}, picture ${s+1} of 2`)});
+  $('home').hidden=true;$('ov').hidden=true;$('play').hidden=false;$('hint').disabled=false;say(sc.name);bar();fit();look();running=true}
+const say=t=>$('say').textContent=t;
+function bar(){$('found').textContent=`${found.size} of ${diffs.length}`;$('hint').textContent=`Hint ${hints}`;$('clock').hidden=!timed;$('clock').textContent=mmss(Math.max(0,Math.ceil(left)));$('clock').classList.toggle('low',left<15)}
+function ring(b,shown){const cx=b[0]+b[2]/2,cy=b[1]+b[3]/2,rx=Math.max(32,b[2]*.5+15),ry=Math.max(32,b[3]*.5+15),n=54;let p='';
+  for(let i=0;i<=n+5;i++){const a=-2.2+i/n*Math.PI*2,w=1+Math.sin(i*.42+cx)*.03+i*.0014;p+=(i?'L':'M')+(cx+Math.cos(a)*rx*w).toFixed(1)+' '+(cy+Math.sin(a)*ry*w).toFixed(1)}
+  return`<g class="ring${shown?' shown':''}"><path pathLength="1" d="${p}" stroke="#fff" stroke-width="15" stroke-linejoin="round" style="stroke:#fff"/><path pathLength="1" d="${p}" stroke="#d4213d" stroke-width="8" stroke-linejoin="round"/></g>`}
+const mark=h=>svgs.forEach(v=>v.querySelector('.marks').insertAdjacentHTML('beforeend',h));
+function tap(x,y,s,px){if(!running)return;audio();const slack=Math.max(8,24*px); // px = picture units per screen pixel, so small things stay easy to tap
+  let best=null,bd=1e9;for(const f of diffs){const b=f.box,dx=Math.max(b[0]-x,0,x-b[0]-b[2]),dy=Math.max(b[1]-y,0,y-b[1]-b[3]),q=Math.hypot(dx,dy);if(q<=slack&&q<bd){bd=q;best=f}}
+  if(best&&found.has(best.id)){const o=diffs.find(f=>!found.has(f.id)&&(()=>{const b=f.box;return Math.hypot(Math.max(b[0]-x,0,x-b[0]-b[2]),Math.max(b[1]-y,0,y-b[1]-b[3]))<=slack})());if(!o)return;best=o}
+  if(best){found.add(best.id);svgs.forEach(v=>v.querySelectorAll('.hint').forEach(e=>e.remove()));mark(ring(best.box));say(sc.labels[best.id]);tone(620,0);tone(930,.09,.2);bar();if(found.size===diffs.length)win();return}
+  svgs[s].querySelector('.marks').insertAdjacentHTML('beforeend',`<path class="miss" d="M${x-16} ${y-16}l32 32m0-32l-32 32" stroke="#1c3354" stroke-width="8" stroke-linecap="round"/>`);const m=svgs[s].querySelectorAll('.miss');setTimeout(()=>m[m.length-1].remove(),850);tone(190,0,.12,.05);
+  if(timed){left-=5;say('Same in both. 5 seconds off');bar()}else say('That part is the same in both')}
+$('hint').onclick=()=>{if(!running||hints<1)return;const o=diffs.filter(f=>!found.has(f.id));const f=o[Math.random()*o.length|0];hints--;view={x:0,y:0,z:1};look();const b=f.box,r=Math.max(105,Math.max(b[2],b[3])*.7+30),a=Math.random()*6.28;svgs.forEach(v=>v.querySelectorAll('.hint').forEach(e=>e.remove()));
+  mark(`<circle class="hint" cx="${b[0]+b[2]/2+Math.cos(a)*30}" cy="${b[1]+b[3]/2+Math.sin(a)*30}" r="${r}"/>`);const h=[...document.querySelectorAll('.hint')];setTimeout(()=>h.forEach(e=>e.remove()),4200);say('Look inside the yellow circle');bar();$('hint').disabled=hints<1};
+$('back').onclick=gallery;
+function card(h){$('card').innerHTML=h;$('ov').hidden=false;$('card').querySelector('button').focus({preventScroll:true})}
+function buttons(first){return`<div class="row">${first}<button id="next">Next picture</button><button id="all">All pictures</button></div>`}
+function wire(){$('next').onclick=()=>start((sc.i+1)%SCENES.length);$('all').onclick=gallery}
+function win(){running=false;view={x:0,y:0,z:1};look();[523,659,784,1047].forEach((f,i)=>tone(f,.25+i*.11,.2));const k=`best_${sc.id}_${diffs.length}`,b=get(k,0),nb=!b||secs<b;if(nb)set(k,secs);const me=sc;
+  setTimeout(()=>{if($('play').hidden||sc!==me||running)return;card(`<h2>You found all ${diffs.length}!</h2><p>Your time was ${mmss(secs)}. ${nb?(b?'That’s your new best.':''):`Your best is ${mmss(b)}.`}</p>`+buttons('<button class="main" id="again">Play again with new differences</button>'));$('again').onclick=()=>start(sc.i);wire()},1300)}
+function timeUp(){running=false;tone(220,0,.5);const n=diffs.length-found.size;card(`<h2>Time's up</h2><p>${n===1?'One difference was':n+' differences were'} still hiding.</p><div class="row"><button class="main" id="keep">Keep looking, no clock</button><button id="show">Show me</button><button id="all">All pictures</button></div>`);
+  $('keep').onclick=()=>{timed=2;$('ov').hidden=true;running=true;$('clock').hidden=true};$('all').onclick=gallery;
+  $('show').onclick=()=>{$('ov').hidden=true;view={x:0,y:0,z:1};look();diffs.filter(f=>!found.has(f.id)).forEach(f=>mark(ring(f.box,true)));say('Here’s what you missed');const me=diffs;setTimeout(()=>{if(diffs!==me||$('play').hidden)return;card(`<h2>So close</h2><p>You found ${found.size} of ${diffs.length}.</p>`+buttons('<button class="main" id="again">Try again</button>'));$('again').onclick=()=>start(sc.i);wire()},4500)}}
+let tick=performance.now();setInterval(()=>{const n=performance.now(),dt=Math.min(1,(n-tick)/1000);tick=n;if(!running||document.hidden)return;secs+=dt;if(timed===1){left-=dt;bar();if(left<=0)timeUp()}},200);
+
+// ---------- fit both pictures to any screen ----------
+function fit(){if($('play').hidden)return;const st=$('stage'),w=st.clientWidth-16,h=st.clientHeight-12,f=12,g=10;
+  const side=Math.min((w-g)/2-f,(h-f)*4/3),tall=Math.min(w-f,((h-g)/2-f)*4/3),t=tall>side,pw=Math.floor(Math.max(side,tall));st.classList.toggle('tall',t);svgs.forEach(v=>{v.setAttribute('width',pw);v.setAttribute('height',Math.round(pw*.75))})}
+addEventListener('resize',()=>requestAnimationFrame(fit));
+
+// ---------- tap, drag and pinch: both pictures move together ----------
+function look(){view.z=Math.min(4,Math.max(1,view.z));const w=800/view.z,h=600/view.z;view.x=Math.min(800-w,Math.max(0,view.x));view.y=Math.min(600-h,Math.max(0,view.y));svgs.forEach(v=>v.setAttribute('viewBox',`${view.x} ${view.y} ${w} ${h}`));$('zoom').textContent=view.z>1.05?'Zoom out':'Zoom in'}
+$('zoom').onclick=()=>{if(view.z>1.05)view={x:0,y:0,z:1};else{view={x:200,y:150,z:2};if(running)say('Drag to look around')}look()};
+const pts=new Map();let moved=false,pinch=0;
+svgs.forEach((v,s)=>{const at=(cx,cy)=>{const r=v.getBoundingClientRect(),k=800/view.z/r.width;return[view.x+(cx-r.left)*k,view.y+(cy-r.top)*k,k]};
+  v.addEventListener('pointerdown',e=>{e.preventDefault();if(!pts.size)moved=false;try{v.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});if(pts.size===2){moved=true;const[a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+  v.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const k=at(0,0)[2];
+    if(pts.size===2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,[ux,uy]=at(mx,my);if(pinch>0){view.z=Math.min(4,Math.max(1,view.z*d/pinch));const n=at(mx,my);view.x+=ux-n[0];view.y+=uy-n[1];look()}pinch=d;return}
+    if(!moved&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>9)moved=true;if(moved&&view.z>1){view.x-=(e.clientX-p.x)*k;view.y-=(e.clientY-p.y)*k;look()}p.x=e.clientX;p.y=e.clientY});
+  const up=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(p&&!moved&&e.type==='pointerup'){const[x,y,k]=at(e.clientX,e.clientY);tap(x,y,s,k)}};v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+  v.addEventListener('wheel',e=>{e.preventDefault();const[ux,uy]=at(e.clientX,e.clientY);view.z=Math.min(4,Math.max(1,view.z*(e.deltaY<0?1.15:.87)));const n=at(e.clientX,e.clientY);view.x+=ux-n[0];view.y+=uy-n[1];look()},{passive:false})});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('play').hidden)gallery()});
+window.__dt={start,choose,SCENES,HITS,view:()=>view,get diffs(){return diffs},get found(){return found},set left(v){left=v},get state(){return{running,secs,left,hints,timed}}};
+gallery();
+</script>
+</body>
+</html>
